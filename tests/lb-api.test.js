@@ -97,7 +97,7 @@ async function finish(session, payload, opts = {}) {
   const sig = opts.badSig ? 'deadbeef'.repeat(8) : sign(session.nonce, str);
   const res = await fetch(base + '/run/finish', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-IT-Sig': sig },
+    headers: Object.assign({ 'Content-Type': 'application/json', 'X-IT-Sig': sig }, opts.headers || {}),
     body: str,
   });
   return { status: res.status, json: await res.json().catch(() => null) };
@@ -631,4 +631,42 @@ suite('ordinary runs are unaffected by the test column existing', async () => {
   assert.equal(runBySession(s.session_id).is_test, 0);
   const board = await get('/board?type=theater&map=0&diff=normal', p);
   assert.ok(board.json.me, 'a real run still ranks');
+});
+
+// ---- whose address -----------------------------------------------------------------
+// Behind Caddy, X-Forwarded-For is ::1 for every visitor (seen on the wire 2026-11-05);
+// the visitor's own address only arrives in Cloudflare's CF-Connecting-IP.
+
+suite('clientIp believes CF-Connecting-IP only from this machine, and only one real address', async () => {
+  const { clientIp } = require('../server-leaderboard/server.js');
+  const req = (peer, headers = {}) => ({ socket: { remoteAddress: peer }, headers });
+  assert.equal(clientIp(req('127.0.0.1', { 'cf-connecting-ip': '198.51.100.9' })), '198.51.100.9');
+  assert.equal(clientIp(req('::1', { 'cf-connecting-ip': '198.51.100.9' })), '198.51.100.9');
+  assert.equal(clientIp(req('::ffff:127.0.0.1', { 'cf-connecting-ip': ' 2001:db8::5 ' })), '2001:db8::5');
+  // from anywhere else the header could be made up
+  assert.equal(clientIp(req('198.51.100.20', { 'cf-connecting-ip': '203.0.113.1' })), '198.51.100.20');
+  assert.equal(clientIp(req('127.0.0.1', { 'cf-connecting-ip': 'garbage' })), '127.0.0.1');
+  assert.equal(clientIp(req('127.0.0.1', { 'cf-connecting-ip': '203.0.113.1, 203.0.113.2' })), '127.0.0.1');
+  assert.equal(clientIp(req('127.0.0.1', { 'x-forwarded-for': '203.0.113.50' })), '127.0.0.1');
+});
+
+suite('runs from two visitors carry two ip_hashes, and a made-up X-Forwarded-For changes nothing', async () => {
+  const hmac = (ip) => crypto.createHmac('sha256', 'test-salt').update(ip).digest('hex').slice(0, 16);
+  const runFrom = async (player, headers) => {
+    const s = await startRun({ player });
+    backdate(s.session_id, 400);
+    assert.equal((await finish(s, goodRun(), { player, headers })).status, 200);
+    return runBySession(s.session_id).ip_hash;
+  };
+  assert.equal(await runFrom('visitor-a-0001', { 'CF-Connecting-IP': '203.0.113.7' }), hmac('203.0.113.7'));
+  assert.equal(await runFrom('visitor-b-0001', { 'CF-Connecting-IP': '2001:db8::1' }), hmac('2001:db8::1'));
+  assert.equal(await runFrom('visitor-a-0002', { 'CF-Connecting-IP': '203.0.113.7', 'X-Forwarded-For': '198.51.100.1' }), hmac('203.0.113.7'));
+  assert.equal(await runFrom('local-run-0001', {}), hmac('127.0.0.1'), 'no header: the connection itself');
+});
+
+suite('the board limit counts each visitor on its own', async () => {
+  const board = (ip) => fetch(base + '/board?type=theater&map=0&diff=normal', { headers: { 'CF-Connecting-IP': ip } }).then((r) => r.status);
+  for (let i = 0; i < 240; i++) assert.equal(await board('203.0.113.8'), 200);
+  assert.equal(await board('203.0.113.8'), 429, 'that visitor is out of refreshes');
+  assert.equal(await board('2001:db8::2'), 200, 'another visitor still sees the board');
 });

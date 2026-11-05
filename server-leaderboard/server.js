@@ -30,6 +30,7 @@
 const http = require('node:http');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const net = require('node:net');
 const path = require('node:path');
 
 const DB = require('./db');
@@ -67,12 +68,20 @@ function hashIp(ip) {
   return crypto.createHmac('sha256', IP_SALT).update(String(ip || '')).digest('hex').slice(0, 16);
 }
 
-// We bind to loopback, so the only thing that can reach us is Caddy on the same host.
-// That is what makes X-Forwarded-For trustworthy here — nothing else can set it.
+// Who is asking, for the per-address limits and the stored ip_hash.
+// Production traffic arrives visitor → Cloudflare → cloudflared → Caddy → here, the last three
+// on one machine. Caddy trusts no proxy, so the X-Forwarded-For it sends is only where
+// cloudflared reached it from: ::1, for every visitor (seen on the wire 2026-11-05). Keyed on
+// that, each limit below was one bucket for the whole site and every run got the same ip_hash.
+// The visitor's address is only in CF-Connecting-IP, which Cloudflare sets itself (a request
+// that brings its own is refused at the edge). Believe it only on a loopback connection: we
+// bind to 127.0.0.1, so that peer is Caddy. And only if it is one well-formed address.
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 function clientIp(req) {
-  const xff = req.headers['x-forwarded-for'];
-  if (typeof xff === 'string' && xff.length) return xff.split(',')[0].trim();
-  return req.socket.remoteAddress || '';
+  const peer = req.socket.remoteAddress || '';
+  const cf = String(req.headers['cf-connecting-ip'] || '').trim();
+  if (cf && net.isIP(cf) && LOOPBACK.has(peer)) return cf;
+  return peer;
 }
 
 function json(res, code, body, extraHeaders) {
@@ -567,4 +576,4 @@ if (require.main === module) {
   server.listen(PORT, HOST, () => console.log(`iron tide leaderboard on http://${HOST}:${PORT}`));
 }
 
-module.exports = { server, db, S };
+module.exports = { server, db, S, clientIp };

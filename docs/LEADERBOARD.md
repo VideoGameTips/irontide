@@ -89,6 +89,8 @@ Iron Tide 这 93 张详细榜——两个库之间没有外键关系。在补上
 - **呼号只能是词表笛卡尔积里的一个点**（48 形容词 × 40 名词 = 1920），服务端存下标不存字符串。
   下标越界直接 400。**没有输入框就不可能有脏词，也不可能泄露真名。**
 - **IP 不存明文**，只存 `HMAC(ip, IP_SALT)` 前 16 位用于限流，30 天自动清空。
+  这个 ip 是 Cloudflare 加的 `CF-Connecting-IP`，只在连接来自本机（Caddy）时才信（`server.js` 的 `clientIp`）。
+  不用 `X-Forwarded-For`：线上 Caddy 转来的它对所有人都是 `::1`，按它算所有人同一个 ip_hash、共用一份限流（2026-11-05 实测）。
 - 🔴 **设备 id 走 `X-IT-Player` 请求头，绝不放进 query string。** Caddy 记录完整 URI，
   放 query 里等于把这个持久标识符和客户端 IP 一起写进 access log——正是"不明文存 IP"要防的那个组合。
   （这个仓库在 pvp 上踩过同类的坑：GET query 传密码，密码进了日志。）
