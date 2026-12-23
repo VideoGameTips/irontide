@@ -17,7 +17,9 @@ const ROOT = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 
-const scriptSrcs = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
+// A path from the root ('/sushi.js') is a file of the site around the game. It is only asked for
+// there, and the game has to play without it, so it is not one of ours to ship or to cache.
+const scriptSrcs = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]).filter(src => !src.startsWith('/'));
 
 test('every script index.html loads actually exists', () => {
   assert.ok(scriptSrcs.length > 0, 'expected index.html to load some scripts');

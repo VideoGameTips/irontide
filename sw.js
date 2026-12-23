@@ -3,7 +3,7 @@
 // UPDATE CONVENTION: this is a single-file game with no build step, so whenever
 // index.html or any vendored script changes, bump the version suffix below —
 // the old cache is deleted on activate and clients pick up the new one.
-const CACHE = 'irontide-v110';
+const CACHE = 'irontide-v111';
 const ASSETS = [
   './',
   'manifest.json',
@@ -48,6 +48,9 @@ self.addEventListener('fetch', e => {
   // that you were signed in long after you signed out, and the boards would be yesterday's.
   if (u.pathname.includes('/irontide-api/')) return;
   if (u.pathname.includes('/sushi-api/')) return;
+  // The site's own files (/sushi.js, /account.js, its logo) are the site's to keep fresh: a copy in
+  // here would be one version behind every other game.
+  if (!u.href.startsWith(self.registration.scope)) return;
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => {
       const net = fetch(e.request).then(res => {

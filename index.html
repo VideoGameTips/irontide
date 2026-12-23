@@ -41,6 +41,15 @@
     if(n) sessionStorage.setItem('ironTideCarried','1');
   }catch(e){}
 })();
+// On the site the game wears the site's own bar: the way back, the language, the sign-in and the
+// rankings, the same strip as in every other game there (docs/game-standard.md in that repository).
+// Standalone — server/server.js, the smoke tests, a file:// copy — there is no such file, so nobody
+// asks for it and `window.Sushi` stays undefined; everything below works without it.
+if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogametips.github.io'){
+  // Somebody who picked a language in this game before the site had one for all keeps it.
+  try{ if(!localStorage.getItem('sglLang') && localStorage.getItem('ironTideLang')) localStorage.setItem('sglLang',localStorage.getItem('ironTideLang')); }catch(e){}
+  document.write('<script src="/sushi.js" data-game="irontide" data-corner="none"><\/script>');
+}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Iron Tide — Battleship Command</title>
@@ -78,7 +87,7 @@
   #c{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none;}
 
   /* ---- Ship select menu ---- */
-  #menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+  #menu{position:fixed;inset:var(--sushi-bar,0px) 0 0;z-index:20;display:flex;flex-direction:column;
     background:linear-gradient(180deg,#0f1a26 0%,#0a1018 100%);overflow-y:auto;}
 
   /* ---- TITLE CARD -------------------------------------------------------------------
@@ -390,6 +399,10 @@
   #sysBtn{pointer-events:auto;cursor:pointer;flex:none;width:34px;height:34px;border-radius:9px;
     border:1px solid #2c4a66;background:rgba(10,20,30,.72);color:#cfe6fb;font-size:16px;line-height:1;
     display:flex;align-items:center;justify-content:center;transition:.14s;}
+  #sushiBtn{pointer-events:auto;cursor:pointer;flex:none;width:34px;height:34px;padding:0;border-radius:9px;
+    border:1px solid #2c4a66;background:rgba(10,20,30,.72) url(/logo.svg) center/24px no-repeat;transition:.14s;}
+  #sushiBtn[hidden]{display:none;}
+  #sushiBtn:hover{border-color:#4b7ea6;}
   #sysBtn:hover{background:rgba(20,40,58,.92);color:#fff;border-color:#4b7ea6;}
   #sysMenu{position:absolute;top:58px;right:22px;z-index:34;display:none;flex-direction:column;
     min-width:190px;padding:6px;border-radius:12px;border:1px solid #2c4a66;
@@ -545,13 +558,16 @@
   .uitem .lv{color:#7fd0a0;}
 
   /* ---- End ---- */
-  #over{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;
-    background:rgba(6,12,20,.85);}
-  #over h2{font-size:44px;letter-spacing:6px;color:#ff7a6a;margin-bottom:10px;}
+  #over{position:fixed;inset:var(--sushi-bar,0px) 0 0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;
+    overflow-y:auto;background:rgba(6,12,20,.85);}
+  #over h2{flex:none;font-size:44px;letter-spacing:6px;color:#ff7a6a;margin-bottom:10px;}
   #over p{color:#9fb6cc;margin-bottom:22px;}
   #overText{display:block;background:rgba(10,22,34,.92);border:1px solid #2a4a66;border-radius:14px;
-    padding:20px 30px;max-width:660px;box-shadow:0 10px 40px rgba(0,0,0,.5);}
-  #over button{margin:5px 6px;}
+    padding:20px 30px;max-width:660px;box-shadow:0 10px 40px rgba(0,0,0,.5);
+    /* The first win also tells how the war began. That is longer than a laptop screen: it scrolls in
+       here, or it pushes the buttons below it, the only way on, off the bottom. */
+    overflow-y:auto;min-height:110px;}
+  #over button{margin:5px 6px;flex:none;}
   #over button{padding:12px 28px;font-size:15px;letter-spacing:2px;background:#1d4d6e;border:1px solid #5fd0ff;
     color:#eaf6ff;border-radius:8px;cursor:pointer;}
   #fatalError{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(4,9,14,.9);}
@@ -702,7 +718,7 @@
       <div id="obtitle">DESTROY THE ENEMY HARBOR</div>
       <div id="quickgoal"></div>
     </div>
-    <div id="topRight"><div id="score">Sunk: 0</div><button id="sysBtn" aria-haspopup="true" aria-expanded="false">&#9776;</button></div></div>
+    <div id="topRight"><div id="score">Sunk: 0</div><button id="sushiBtn" hidden></button><button id="sysBtn" aria-haspopup="true" aria-expanded="false">&#9776;</button></div></div>
   <div id="sysMenu" role="menu">
     <button class="sys-item" data-sys="resume"></button>
     <button class="sys-item" data-sys="settings"></button>
@@ -851,7 +867,7 @@ window.addEventListener('unhandledrejection',e=>showFatalError(e.reason));
 // Dictionaries (ZH_EXACT / ZH_PATTERNS / *_ZH / NAME_ZH) live near the end of this
 // file; they are only read at runtime, after the whole script has been parsed.
 const I18N={lang:'en'};
-try{ const saved=localStorage.getItem('ironTideLang');
+try{ const saved=window.Sushi?window.Sushi.lang:localStorage.getItem('ironTideLang');   // on the site: whatever was picked last, there or in any game
   I18N.lang=(saved==='zh'||saved==='en')?saved:(((navigator.language||'').toLowerCase().indexOf('zh')===0)?'zh':'en');
 }catch(e){}
 const isZh=()=>I18N.lang==='zh';
@@ -881,8 +897,8 @@ function catTr(zh,id,field,en){ if(!isZh()||!zh) return en; const d=zh[id]; retu
 function trRank(n){ if(!isZh()) return n; return (typeof RANKS_ZH!=='undefined'&&RANKS_ZH[n])||trName(n); }  // 'Commander' means 中校 as a rank, 指挥官 as tank crew
 let menuSubEn=null;   // last contextual respawn/refusal message shown in #menu .sub — survives language switches
 function setLang(l){ if(l===I18N.lang)return; I18N.lang=l; NAME_ZH_CI=null; _trK=null; _trV=null;
-  try{localStorage.setItem('ironTideLang',l);}catch(e){} refreshLanguage();
-  try{ if(window.SushiID) window.SushiID.setLang(l); }catch(e){} }
+  try{localStorage.setItem('ironTideLang',l);}catch(e){} refreshLanguage(); }
+addEventListener('sgl:langchange',e=>setLang(e.detail));   // picked in the site's bar
 
 // ---------- difficulty presets ----------
 // One config object so every knob lives in one place. playerDmg scales all damage the
@@ -5429,6 +5445,7 @@ function mpStartMatch(spawn){
   const o=document.getElementById('mpPanel'); if(o) o.style.display='none';
   document.getElementById('menu').style.display='none';
   document.getElementById('hud').style.display='block';
+  window.Sushi?.hide();   // the site's bar makes room; the sushi next to ☰ calls it back
   sfxResume(); phase='play';
   MP.everJoined=true;                              // from here on this browser session is a shared-arena session — never autosave over the solo campaign
   money=Math.round(8000*(1+careerRank().perk)*DIFF().funds);   // a fresh war chest, same as any new war
@@ -5627,7 +5644,7 @@ function layoutBridge(){
 function buildMenu(){
   // language toggle — 中文/English switch pinned to the menu's top-right corner
   const menu=document.getElementById('menu');
-  if(menu && !document.getElementById('langBtn')){
+  if(menu && !window.Sushi && !document.getElementById('langBtn')){   // on the site both of these are in its bar
     const b=document.createElement('button'); b.id='langBtn';
     b.style.cssText='position:absolute;top:14px;right:16px;z-index:21;padding:7px 14px;font-size:13px;letter-spacing:1px;'+
       'background:#12202e;border:1px solid #2a4660;color:#cfe6fb;border-radius:8px;cursor:pointer;';
@@ -5636,7 +5653,7 @@ function buildMenu(){
   }
   const lb=document.getElementById('langBtn'); if(lb) lb.textContent=isZh()?'🌐 English':'🌐 中文';
   // Sushi ID: sign in without leaving the game (it used to be home-page only)
-  if(menu && !document.getElementById('sidBtn')){
+  if(menu && !window.Sushi && !document.getElementById('sidBtn')){
     const b=document.createElement('button'); b.id='sidBtn';
     b.style.cssText='position:absolute;top:14px;z-index:21;padding:7px 12px;font-size:13px;letter-spacing:.5px;max-width:200px;'+
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#1d1a14;border:1px solid #5a4630;color:#ffd9b0;border-radius:8px;cursor:pointer;';
@@ -5657,7 +5674,7 @@ function buildMenu(){
   // Parked off the language button's real width — that button says "English" in one language and
   // "中文" in the other, so a hardcoded offset is right in exactly one of them.
   { const g=document.getElementById('frGear');
-    if(g) g.style.right=((lb?lb.offsetWidth:92)+30)+'px'; }
+    if(g) g.style.right=(lb?lb.offsetWidth+30:16)+'px'; }
   // career banner — rank, perks and lifetime record under the subtitle.
   // A row of zeroes teaches a first-time captain nothing, so it waits until there is a record.
   // Rebuilt on every call rather than once: buildMenu re-runs on a language switch, and the
@@ -6106,6 +6123,7 @@ function startGame(shipId){
   applyCinematic();   // loadGameSettings runs before the renderer exists, so the grade lands here
   document.getElementById('menu').style.display='none';
   document.getElementById('hud').style.display='block';
+  window.Sushi?.hide();   // the site's bar makes room; the sushi next to ☰ calls it back
   sfxResume();   // browsers need a user gesture (this ship-card click) to start audio
   phase='play';
   money=Math.round(8000*(1+careerRank().perk)*DIFF().funds);   // easy mode ships out with a fatter war chest
@@ -10947,6 +10965,8 @@ function wireSysMenu(){
   const b=document.getElementById('sysBtn'), m=document.getElementById('sysMenu');
   if(!b||!m||b._wired) return; b._wired=true;
   b.onclick=e=>{ e.stopPropagation(); toggleSysMenu(); };
+  const s=document.getElementById('sushiBtn'); s.hidden=!window.Sushi;   // standalone there is no bar to call
+  s.onclick=e=>{ e.stopPropagation(); toggleSysMenu(false); window.Sushi.toggle(); };
   m.onclick=e=>{ const it=e.target.closest('.sys-item'); if(!it) return;
     e.stopPropagation(); toggleSysMenu(false);
     switch(it.dataset.sys){
@@ -11144,31 +11164,12 @@ async function lbSushiFinish(att){
 }
 
 // ---- signing in from inside the game ------------------------------------------------
-// The account window is the site's own (/account.js, same origin), so there is one sign-in
-// everywhere. It used to be reachable only from the home page: a captain had to leave the game,
-// sign in and come back, with nothing here showing it had noticed.
-// The site only exists around the game when it is served under /irontide/ (sushigamelab.com, and
-// tools/dev-proxy.js locally). Standalone — server/server.js, the smoke tests, a file:// copy —
-// asking for /account.js would only log a 404; the button then goes to the site instead.
+// The account window is the site's own, so there is one sign-in everywhere. The site's bar (/sushi.js,
+// asked for at the top of <head>) brings it along. Standalone there is neither, and these go to the site.
 const SID_HOSTED=location.pathname.startsWith('/irontide/')&&location.hostname!=='videogametips.github.io';
-let sidReady=null;
-function sidLoad(){
-  if(sidReady) return sidReady;
-  sidReady=new Promise(res=>{
-    if(window.SushiID){ res(window.SushiID); return; }
-    if(!SID_HOSTED){ res(null); return; }
-    const css=document.createElement('link'); css.rel='stylesheet'; css.href='/account.css?v=2026-09-27a'; document.head.appendChild(css);
-    const s=document.createElement('script'); s.src='/account.js?v=2026-09-27a'; s.async=true;
-    // an older account.js (no setLang) still opens the window, just in its own language
-    s.onload=()=>{ try{ window.SushiID.setLang(isZh()?'zh':'en'); }catch(e){} res(window.SushiID||null); };
-    s.onerror=()=>res(null);
-    document.head.appendChild(s);
-  });
-  return sidReady;
-}
 function sidOpen(tab){
   try{ sfxClick(); }catch(e){}
-  sidLoad().then(S=>{ if(S) S.open(tab||'login'); else location.href=SID_HOSTED?'/':'https://sushigamelab.com/irontide/'; });
+  if(window.SushiID) window.SushiID.open(tab||'login'); else location.href=SID_HOSTED?'/':'https://sushigamelab.com/irontide/';
 }
 function sidRefreshButton(){
   const b=document.getElementById('sidBtn'); if(!b) return;
@@ -11692,7 +11693,6 @@ function lbLocalBest(){
 // Runs here rather than beside loadCareer(): `LB` is a `let`, so calling lbLoad()
 // from earlier in the file would hit the temporal dead zone and throw at boot.
 lbLoad();
-sidLoad();   // shows the signed-in name on the menu button as soon as the site answers
 // Arrived from the old github.io address with progress in tow (see the top of <head>): say so once.
 try{ if(sessionStorage.getItem('ironTideCarried')){ sessionStorage.removeItem('ironTideCarried');
   setTimeout(()=>{ const d=document.createElement('div');
@@ -11751,7 +11751,7 @@ function endGame(win,msg){
         '用时 '+fmtDur(dur)+(dur<=parT?'——快于标准时间！':'（标准 '+fmtDur(parT)+'）')+(shipsLostThisWar===0?' · 未损失军舰':''))+'</span>';
   }
   if(document.pointerLockElement)document.exitPointerLock();
-  document.getElementById('over').style.display='flex';
+  document.getElementById('over').style.display='flex'; window.Sushi?.show();
   const rb=document.getElementById('overRetry'); if(rb) rb.style.display=(win||mpMatch)?'none':'inline-block';
   const t=document.getElementById('overTitle');
   t.textContent = win?T('VICTORY','胜利'):T('DEFEAT','战败'); t.style.color = win?'#7ff0a8':'#ff7a6a';
@@ -11898,6 +11898,7 @@ function resumeWar(){
   firstWar = isFirstWar();   // a resumed first war keeps the goal it was started under
   document.getElementById('menu').style.display='none';
   document.getElementById('hud').style.display='block';
+  window.Sushi?.hide();
   sfxResume(); phase='play';
   const M=applyMap();
   if(s.weather){ weather.type=s.weather.type||M.weather; if(s.weather.tod!=null)weather.tod=s.weather.tod; weather.t=s.weather.t||40; weather.sea=s.weather.sea||1; }
@@ -11993,29 +11994,34 @@ function dismissSplash(){
   sp.classList.add('gone');
   setTimeout(()=>{ if(sp.parentNode) sp.parentNode.removeChild(sp); }, 650);
 }
+function splashWords(){
+  if(!document.getElementById('splash')) return;
+  document.getElementById('splashBy').innerHTML=T('by <b>IronTideDev</b>','作者 <b>IronTideDev</b>');
+  const tgt=reviewTarget();
+  document.getElementById('splashAsk').textContent = tgt.kind==='onpage'
+    ? T('Having fun? Give it 5 stars on this page — it really helps.','玩得开心的话，在这个页面给它五星吧——真的很有用。')
+    : T('Having fun? A 5-star review really helps.','玩得开心的话，去给个五星好评吧——真的很有用。');
+  const cta=document.getElementById('splashCta');
+  if(tgt.kind==='onpage'){ cta.style.display='none'; }
+  else { cta.textContent=T('\u2605 LEAVE A 5-STAR REVIEW','\u2605 去打五星好评');
+    cta.onclick=e=>{ e.stopPropagation(); window.open(tgt.url,'_blank','noopener'); dismissSplash(); }; }
+  document.getElementById('splashSkip').textContent=T('CLICK ANYWHERE TO START','点击任意处开始');
+}
 function initSplash(){
   const sp=document.getElementById('splash'); if(!sp) return;
-  const zh=(()=>{ try{ return (localStorage.getItem('ironTideLang')||'')==='zh'; }catch(e){ return false; } })();
-  const t=(en,cn)=>zh?cn:en;
   // five stars, popped in one at a time
   const stars=document.getElementById('splashStars');
   for(let i=0;i<5;i++){ const st=document.createElement('span'); st.textContent='\u2605';
     st.style.animationDelay=(1.15+i*0.11)+'s'; stars.appendChild(st); }
-  document.getElementById('splashBy').innerHTML=t('by <b>IronTideDev</b>','作者 <b>IronTideDev</b>');
-  const tgt=reviewTarget();
-  document.getElementById('splashAsk').textContent = tgt.kind==='onpage'
-    ? t('Having fun? Give it 5 stars on this page — it really helps.','玩得开心的话，在这个页面给它五星吧——真的很有用。')
-    : t('Having fun? A 5-star review really helps.','玩得开心的话，去给个五星好评吧——真的很有用。');
-  const cta=document.getElementById('splashCta');
-  if(tgt.kind==='onpage'){ cta.style.display='none'; }
-  else { cta.textContent=t('\u2605 LEAVE A 5-STAR REVIEW','\u2605 去打五星好评');
-    cta.onclick=e=>{ e.stopPropagation(); window.open(tgt.url,'_blank','noopener'); dismissSplash(); }; }
-  document.getElementById('splashSkip').textContent=t('CLICK ANYWHERE TO START','点击任意处开始');
+  splashWords();
   // Any click or key gets you past it, and it clears itself regardless — a splash you cannot
   // skip is the single most annoying thing a game can open with.
   sp.addEventListener('click', dismissSplash);
   addEventListener('keydown', dismissSplash, {once:true});
-  setTimeout(dismissSplash, 5200);
+  // On the site no game moves on by itself (its game standard): it waits for that click, once a visit.
+  // Leaving a battle reloads the page, and then it only covers the loading.
+  let seen=false; try{ seen=!!sessionStorage.getItem('ironTideTitleSeen'); sessionStorage.setItem('ironTideTitleSeen','1'); }catch(e){}
+  if(!window.Sushi) setTimeout(dismissSplash, 5200); else if(seen) dismissSplash();
 }
 if(document.readyState==='loading') addEventListener('DOMContentLoaded', initSplash); else initSplash();
 
@@ -12447,7 +12453,7 @@ function applyStaticI18n(){
   set('#overNew',T('NEW COMMAND','返回司令部'));
 }
 function refreshLanguage(){
-  applyStaticI18n();
+  applyStaticI18n(); splashWords();
   // menu pieces are created-once with guards — remove them so buildMenu rebuilds localized copies
   ['career','maps','menuDivider'].forEach(id=>{ const el=document.getElementById(id); if(el) el.remove(); });
   buildMenu();
