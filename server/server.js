@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 
 const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || undefined;   // on the site: 127.0.0.1, so only the web server can reach it
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(HERE, '..');
 const GAME_INDEX = path.join(REPO_ROOT, 'index.html');
@@ -15,6 +16,7 @@ const MAX_ROOMS = 32;
 const MAX_PLAYERS_PER_ROOM = 16;
 const MAX_PACKET_BYTES = 4096;      // a ship's state is about 150
 const PACKETS_PER_SECOND = 30;      // the game sends 7
+const MAX_CONNECTIONS = 150;        // four full rooms, and people choosing one
 const DEFAULT_ROOM_NAMES = [
   'Pacific One',
   'Iron Strait',
@@ -240,7 +242,13 @@ async function route(req, res) {
 
 const wss = new WebSocketServer({ server, path: '/play', maxPayload: MAX_PACKET_BYTES });
 
+const connections = new Set();
+
 wss.on('connection', ws => {
+  if (connections.size >= MAX_CONNECTIONS) {
+    send(ws, { type: 'error', message: 'No room slots available.' });
+    return ws.close();
+  }
   const client = {
     id: randomUUID().slice(0, 8),
     name: 'Captain',
@@ -253,6 +261,8 @@ wss.on('connection', ws => {
     allowanceAt: Date.now(),
   };
 
+  connections.add(client);
+  ws.on('pong', () => { client.lastSeenAt = Date.now(); });   // the browser answers these by itself
   send(ws, { type: 'welcome', id: client.id, servers: allRooms() });
 
   ws.on('message', raw => {
@@ -271,8 +281,10 @@ wss.on('connection', ws => {
 
     if (msg.type === 'join') {
       const side = ['blue', 'red', 'spectator'].includes(msg.side) ? msg.side : 'spectator';
-      const room = getOrCreateRoom(msg.server || msg.room || DEFAULT_ROOM_NAMES[0], msg.mode);
-      if (!room) return send(ws, { type: 'error', message: 'No room slots available.' });
+      // Only a room that is already there: every player reads the list, so a stranger does not get to
+      // write a line in it.
+      const room = rooms.get(roomIdFrom(msg.server || msg.room || DEFAULT_ROOM_NAMES[0]));
+      if (!room) return send(ws, { type: 'error', message: 'No such room.' });
       if (client.room !== room && room.clients.size >= MAX_PLAYERS_PER_ROOM) {
         return send(ws, { type: 'error', message: 'That server is full.' });
       }
@@ -327,15 +339,12 @@ wss.on('connection', ws => {
       return broadcast(room, { type: 'state', state: client.state, from: client.id, side: client.side, t: Date.now() }, ws);
     }
 
-    if (msg.type === 'input' || msg.type === 'fire' || msg.type === 'event') {
-      return broadcast(room, { ...msg, from: client.id, side: client.side, t: Date.now() }, ws);
-    }
-
     send(ws, { type: 'error', message: `Unknown packet type: ${cleanText(msg.type, 32)}` });
   });
 
-  ws.on('close', () => leaveRoom(client));
-  ws.on('error', () => leaveRoom(client));
+  const gone = () => { connections.delete(client); leaveRoom(client); };
+  ws.on('close', gone);
+  ws.on('error', gone);
 });
 
 function peerPublic(client) {
@@ -358,11 +367,11 @@ function leaveRoom(client) {
 
 setInterval(() => {
   const now = Date.now();
+  for (const client of connections) {      // also the ones still choosing a room
+    if (now - client.lastSeenAt > CLIENT_IDLE_MS) client.ws.terminate();
+    else if (client.ws.readyState === client.ws.OPEN) client.ws.ping();
+  }
   for (const room of rooms.values()) {
-    for (const client of room.clients.values()) {
-      if (now - client.lastSeenAt > CLIENT_IDLE_MS) client.ws.terminate();
-      else send(client.ws, { type: 'ping', t: now });
-    }
     if (room.clients.size === 0 && now - room.lastActiveAt > ROOM_IDLE_MS && !DEFAULT_ROOM_NAMES.includes(room.name)) {
       rooms.delete(room.id);
     }
@@ -370,7 +379,7 @@ setInterval(() => {
 }, 10_000).unref();
 
 seedDefaultRooms();
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
   console.log(`Iron Tide relay listening on :${PORT}`);
   console.log(`HTTP health: http://localhost:${PORT}/health`);
   console.log(`WebSocket: ws://localhost:${PORT}/play`);

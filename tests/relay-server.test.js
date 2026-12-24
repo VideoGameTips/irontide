@@ -90,3 +90,33 @@ test('leaving tells the others, and the captain can come back', SKIP, async () =
   assert.ok(again.joined.peers.some(p => p.id === b.joined.id));
   again.ws.close(); b.ws.close();
 });
+
+test('a stranger cannot put a room of their own in everybody\'s list', SKIP, async () => {
+  const a = await captain('A', 'blue', 'something rude');
+  assert.equal(a.joined, null);
+  assert.ok(await a.next('error'));
+  const { servers } = await (await fetch(`http://127.0.0.1:${PORT}/servers`)).json();
+  assert.ok(!servers.some(s => /rude/.test(s.name)));
+  a.ws.close();
+});
+
+test('nothing but a ship is copied to the others', SKIP, async () => {
+  const a = await captain('A'), b = await captain('B', 'red');
+  for (const type of ['input', 'fire', 'event']) a.ws.send(JSON.stringify({ type, text: 'hello' }));
+  await wait(200);
+  assert.ok(!b.got.some(m => m.text));
+  a.ws.close(); b.ws.close();
+});
+
+test('there is an end to how many can connect', SKIP, async () => {
+  const all = Array.from({ length: 170 }, () => new WebSocket(`ws://127.0.0.1:${PORT}/play`));
+  all.forEach(ws => ws.on('error', () => {}));
+  await wait(700);
+  const open = all.filter(ws => ws.readyState === 1).length;
+  assert.ok(open > 100 && open <= 150, `${open} are in`);
+  all.forEach(ws => ws.terminate());
+  await wait(200);
+  const later = await captain('A');
+  assert.ok(later.joined, 'room again once they left');
+  later.ws.close();
+});

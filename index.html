@@ -5467,14 +5467,15 @@ function mpPanel(){
     o.style.cssText='display:none;position:fixed;inset:0;z-index:210;background:rgba(4,10,16,.9);align-items:center;justify-content:center;padding:22px;';
     o.innerHTML='<div style="max-width:640px;width:100%;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#0e1a24,#0a121a);border:1px solid #26425c;border-radius:14px;box-shadow:0 24px 90px rgba(0,0,0,.65);padding:24px 28px;">'+
       '<div style="color:#ffd060;letter-spacing:3px;font-size:14px;text-align:center;margin-bottom:14px">'+trText('🌐 MULTIPLAYER')+'</div>'+
-      '<div style="display:flex;gap:8px;margin-bottom:10px">'+
+      '<div style="color:#cfe0ee;font-size:var(--sm);line-height:1.6;text-align:center;margin-bottom:14px">'+T('Sail the same sea as other captains and see their ships move. Shots do not reach each other yet: you each fight your own enemies.','和别的舰长在同一片海里开船，能看见对方的船在动。现在还不能互相开炮，各打各的敌人。')+'</div>'+
+      '<div id="mpManual" style="display:none"><div style="display:flex;gap:8px;margin-bottom:10px">'+
         '<input id="mpUrl" style="flex:2;background:#0e1922;border:1px solid #21384e;color:#cfe6fb;padding:8px;border-radius:6px;font-size:var(--sm)" placeholder='+JSON.stringify(trText("relay URL"))+'>'+
         '<input id="mpName" style="flex:1;background:#0e1922;border:1px solid #21384e;color:#cfe6fb;padding:8px;border-radius:6px;font-size:var(--sm)" placeholder='+JSON.stringify(trText("Captain name"))+' maxlength="18">'+
       '</div>'+
-      '<div style="text-align:center;margin-bottom:12px"><button id="mpConnectBtn" style="cursor:pointer;background:#13283a;color:#cfe6fb;border:1px solid #3579a8;border-radius:8px;padding:8px 22px;font-size:var(--sm);letter-spacing:2px">'+trText('CONNECT')+'</button></div>'+
+      '<div style="text-align:center;margin-bottom:12px"><button id="mpConnectBtn" style="cursor:pointer;background:#13283a;color:#cfe6fb;border:1px solid #3579a8;border-radius:8px;min-height:44px;padding:8px 22px;font-size:var(--sm);letter-spacing:2px">'+trText('CONNECT')+'</button></div></div>'+
       '<div id="mpStatus" style="text-align:center;color:#7e93a8;font-size:var(--sm);margin-bottom:10px"></div>'+
       '<div id="mpServerList"></div>'+
-      '<div style="text-align:center;margin-top:18px"><button id="mpCloseBtn" style="cursor:pointer;background:#1a1a1a;color:#cfe6fb;border:1px solid #333;border-radius:8px;padding:8px 22px;font-size:var(--sm);letter-spacing:2px">'+trText('CLOSE')+'</button></div>'+
+      '<div style="text-align:center;margin-top:18px"><button id="mpCloseBtn" style="cursor:pointer;background:#1a1a1a;color:#cfe6fb;border:1px solid #333;border-radius:8px;min-height:44px;padding:8px 22px;font-size:var(--sm);letter-spacing:2px">'+trText('CLOSE')+'</button></div>'+
     '</div>';
     document.body.appendChild(o);
     o.querySelector('#mpConnectBtn').onclick=()=>{
@@ -5492,21 +5493,23 @@ function openMultiplayer(){
   if(!o.querySelector('#mpUrl').value) o.querySelector('#mpUrl').value=defaultRelayUrl();
   o.style.display='flex';
   mpRenderPanel();
+  if(!MP.connected) o.querySelector('#mpConnectBtn').click();   // nothing to fill in: the rooms are what you came for
 }
 function mpRenderPanel(){
   const o=document.getElementById('mpPanel'); if(!o||o.style.display==='none') return;
   const status=o.querySelector('#mpStatus');
-  status.textContent = MP.connected? T('Connected — '+MP.servers.length+' server(s) online','已连接——'+MP.servers.length+' 个服务器在线') : (MP.failed||trText('Not connected.'));
+  status.textContent = MP.connected? T('Pick a room and a side','选一个房间，再选一边') : (MP.failed||trText('Not connected.'));
+  o.querySelector('#mpManual').style.display=MP.failed?'block':'none';   // the address, and another try, only when there is no answer
   const list=o.querySelector('#mpServerList'); list.innerHTML='';
   if(!MP.connected) return;
   MP.servers.forEach(s=>{
     const row=document.createElement('div');
     row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:6px;background:rgba(255,255,255,0.02);border:1px solid #1c3145;border-radius:8px;font-size:var(--sm);color:#cfe0ee';
-    row.innerHTML='<span>'+esc(s.name)+' <span style="color:#5f7a90">('+(s.players|0)+'/'+(s.maxPlayers|0)+')</span></span>';
+    row.innerHTML='<span>'+esc(trText(s.name))+' <span style="color:#5f7a90">('+(s.players|0)+'/'+(s.maxPlayers|0)+')</span></span>';
     const btns=document.createElement('span');
     ['blue','red'].forEach(side=>{
       const b=document.createElement('button'); b.textContent=side==='blue'?T('BLUE','蓝方'):T('RED','红方');
-      b.style.cssText='cursor:pointer;margin-left:6px;background:'+(side==='blue'?'#1c3a5e':'#5e1c1c')+';color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:var(--sm);letter-spacing:1px';
+      b.style.cssText='cursor:pointer;margin-left:6px;background:'+(side==='blue'?'#1c3a5e':'#5e1c1c')+';color:#fff;border:none;border-radius:8px;min-width:64px;min-height:44px;padding:5px 10px;font-size:var(--sm);letter-spacing:1px';
       b.onclick=()=>mpJoinRoom(s.name,side,'destroyer');
       btns.appendChild(b);
     });
@@ -5582,7 +5585,7 @@ function mpStartMatch(spawn){
   wireGameInput();                 // mouse look / fire — MP can be the first war of the session
   updateMode();
   flashPrompt(T('🌐 Joined '+(MP.room&&MP.room.name||'the server')+' as '+MP.side.toUpperCase()+' — '+MP.peers.size+' other captain(s) aboard.',
-    '🌐 已加入 '+(MP.room&&MP.room.name||'服务器')+'，你是'+(MP.side==='red'?'红':'蓝')+'方——房里还有 '+MP.peers.size+' 位舰长。'));
+    '🌐 已加入「'+trText(MP.room&&MP.room.name||'')+'」，你是'+(MP.side==='red'?'红':'蓝')+'方——房里还有 '+MP.peers.size+' 位舰长。'));
 }
 function mpSpawnPeer(p){
   if(!p||p.id===MP.id||MP.peers.has(p.id)||typeof buildAIShipModel!=='function') return;
@@ -5837,7 +5840,7 @@ function buildMenu(){
       pill('warlogBtn','📖',T('WAR LOG','战争日志'),'#8fb8d8','#21384e')+
       pill('almanacBtn','⚓',T('SHIP ALMANAC','舰船图鉴'),'#8fb8d8','#21384e')+
       pill('medalsBtn','🎖',T('MEDALS','奖章墙')+' '+((career.achievements||[]).length)+'/'+ACHIEVEMENTS.length,'#ffd060','#4e3f21')+
-      pill('mpBtn','🌐',T('MULTIPLAYER','联机对战'),'#8fd0a0','#214e2e')+
+      pill('mpBtn','🌐',T('MULTIPLAYER','联机'),'#8fd0a0','#214e2e')+
       pill('lbBtn','🏆',T('LEADERBOARD','排行榜'),'#ffd060','#4e3f21');
     const _tut=SANDBOX_MAPS.findIndex(m=>m.training);
     nav.querySelector('#learnBtn').onclick=()=>{ if(_tut<0) return;

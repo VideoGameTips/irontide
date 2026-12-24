@@ -7,7 +7,7 @@ It does not try to run the whole war simulation on the server yet. For now it gi
 - multiple named servers/rooms;
 - blue, red, and spectator side selection;
 - spawn points for both sides;
-- WebSocket relay packets for player state, input, firing, and events;
+- WebSocket relay packets for each ship's position, heading and hull (nothing else is passed on);
 - Railway-compatible `PORT` startup.
 
 ## Run locally
@@ -23,6 +23,16 @@ Open:
 - `GET http://localhost:3000/health`
 - `GET http://localhost:3000/servers`
 - `WS  ws://localhost:3000/play`
+
+## On sushigamelab.com
+
+It runs there as `irontide-relay.service` on 127.0.0.1:7793, and the web server hands it only
+`/play`. The service file and the web server's block live in the website's repository, under `ops/`.
+After a change in `server/`, restart it: `sudo systemctl restart irontide-relay`. Everyone online is
+back in their room by themselves a few seconds later.
+
+`HOST` is the address to listen on (the site sets `127.0.0.1`), `PORT` the port. Players join the
+rooms that exist; a player cannot make one.
 
 ## Deploy to Railway
 

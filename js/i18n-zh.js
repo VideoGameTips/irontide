@@ -468,6 +468,8 @@ const ZH_EXACT_KID = {
   'Error.': '出错了。',
 
   'That server is full.': '这个房间满了，换一个吧。',
+  'Pacific One': '太平洋一号', 'Iron Strait': '钢铁海峡', 'Storm Harbor': '风暴港', 'Leviathan Sea': '利维坦海',
+  'No such room.': '没有这个房间，换一个吧。',
   'No room slots available.': '房间都满了，等一会儿再来。',
 
   // ---- 致命错误卡片 ----
@@ -745,7 +747,7 @@ const KPANEL_ZH = {
 
 // ---------- 联机面板(mpPanel/openMultiplayer/mpRenderPanel)与击杀播报前缀 ----------
 const MP_ZH = {
-  '🌐 MULTIPLAYER':'🌐 联机对战',
+  '🌐 MULTIPLAYER':'🌐 联机',
   'CONNECT':'连接',
   'CLOSE':'关闭',
   'Connecting…':'正在连接……',
