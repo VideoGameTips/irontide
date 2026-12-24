@@ -856,8 +856,10 @@ function showFatalError(err){
   if(document.pointerLockElement)document.exitPointerLock();
   console.error('Iron Tide stopped safely:',err);
 }
-window.addEventListener('error',e=>showFatalError(e.error||e.message));
-window.addEventListener('unhandledrejection',e=>showFatalError(e.reason));
+// Only the game's own errors stop the game: a browser extension or a script from another address
+// arrives here without an error object. A refused promise (sound, mouse lock, network) never stops it.
+window.addEventListener('error',e=>{ if(e.error) showFatalError(e.error); });
+window.addEventListener('unhandledrejection',e=>console.warn('Iron Tide, carrying on:',e.reason));
 
 // ---------- i18n core: 中文/English ----------
 // English is the source of truth everywhere in the code. Chinese arrives two ways:
@@ -4172,8 +4174,8 @@ function removeSalvageAt(i){
   const s=salvage[i]; if(!s)return;
   destroyObject3D(s.group); salvage.splice(i,1);
 }
-function spawnSalvage(pos){
-  if(!player||pos.distanceTo(player.pos)>1800||Math.random()>0.7)return;
+function spawnSalvage(pos,sure){   // sure: an announced drop always arrives; what a sunk ship leaves is luck
+  if(!player||pos.distanceTo(player.pos)>1800||(!sure&&Math.random()>0.7))return;
   while(salvage.length>=MAX_SALVAGE)removeSalvageAt(0);
   const roll=Math.random(),type=roll<0.55?'credits':roll<0.82?'repair':'supplies';
   const col=type==='credits'?0xffd050:type==='repair'?0x55e080:0x69bfff;
@@ -4338,16 +4340,16 @@ function turnWeather(){
   if(typeof comms==='function') comms(T('WEATHER','气象'),T(cap+' — adjust your gunnery.',L[1]+'——重新校准你的火炮吧。'),'#a8c8e0');
 }
 function dropSupplyCrates(){
-  if(!player||!player.pos) return;
+  if(!player||!player.pos||playerShipLost) return;   // crates land around the ship: without one there is nobody to tell
   const c=2+Math.floor(Math.random()*2);
   for(let i=0;i<c;i++){ const a=Math.random()*6.28, r=55+Math.random()*80;
-    spawnSalvage(player.pos.clone().add(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r))); }
+    spawnSalvage(player.pos.clone().add(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r)),true); }
   flashPrompt(T('📦 Supply drop — salvage crates in the water nearby','📦 空投补给——附近水面上有物资箱'));
   if(typeof comms==='function') comms(T('COMMAND','司令部'),T('Air-dropped supplies near your position — go collect them.','你附近空投了补给——去捡回来。'),'#8fd0a0');
 }
 function fireDynamicEvent(ground){
   const pool=['supply'];
-  if(!ground && enemies.length<11) pool.push('reinforce');
+  if(!ground && enemies.length<11 && !(window._MAP&&window._MAP.training)) pool.push('reinforce');   // "nothing here can really hurt you"
   if(!ground && allies.length<9) pool.push('convoy');
   if(!(window._MAP&&window._MAP.weatherLock)) pool.push('weather');
   const ev=pool[Math.floor(Math.random()*pool.length)];
@@ -5365,7 +5367,7 @@ function showWarLog(){
 //  + movement sync. Weapon fire is NOT yet broadcast/synced between players
 //  (no PvP damage reconciliation) — that's the natural next step.
 // =====================================================================
-let MP={ws:null,connected:false,active:false,side:'blue',id:null,room:null,name:'Captain',servers:[],peers:new Map(),lastSendT:0,pendingShip:'destroyer'};
+let MP={ws:null,url:'',tries:0,connected:false,active:false,side:'blue',id:null,room:null,name:'Captain',servers:[],peers:new Map(),lastSendT:0,pendingShip:'destroyer'};
 function defaultRelayUrl(){
   try{ return (location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/play'; }catch(e){ return 'ws://localhost:3000/play'; }
 }
@@ -5404,7 +5406,7 @@ function openMultiplayer(){
 function mpRenderPanel(){
   const o=document.getElementById('mpPanel'); if(!o||o.style.display==='none') return;
   const status=o.querySelector('#mpStatus');
-  status.textContent = MP.connected? T('Connected — '+MP.servers.length+' server(s) online','已连接——'+MP.servers.length+' 个服务器在线') : trText('Not connected.');
+  status.textContent = MP.connected? T('Connected — '+MP.servers.length+' server(s) online','已连接——'+MP.servers.length+' 个服务器在线') : (MP.failed||trText('Not connected.'));
   const list=o.querySelector('#mpServerList'); list.innerHTML='';
   if(!MP.connected) return;
   MP.servers.forEach(s=>{
@@ -5424,8 +5426,10 @@ function mpRenderPanel(){
 function mpConnect(url){
   try{
     if(MP.ws){ try{ MP.ws.onclose=null; MP.ws.close(); }catch(e){} }
+    MP.url=url; MP.failed='';
     MP.ws=new WebSocket(url);
     MP.ws.onopen=()=>{ MP.connected=true; mpRenderPanel();
+      if(MP.everJoined&&phase==='play'&&MP.room) MP.ws.send(JSON.stringify({type:'join',server:MP.room.name,side:MP.side,name:MP.name}));   // back into the same room
       if(MP.heartbeat) clearInterval(MP.heartbeat);
       // an independent keepalive: requestAnimationFrame (what mpBroadcastState normally rides on)
       // is throttled hard in backgrounded/minimized tabs, which would silently idle-timeout the
@@ -5434,11 +5438,16 @@ function mpConnect(url){
     };
     MP.ws.onclose=()=>{ MP.connected=false; MP.active=false; if(MP.heartbeat){clearInterval(MP.heartbeat);MP.heartbeat=null;}
       MP.peers.forEach((p,id)=>mpRemovePeer(id));   // no frozen ghost hulls after a disconnect
-      if(MP.everJoined&&phase==='play') flashPrompt(T('🌐 Connection lost — this arena is now offline. Reload for a new war.','🌐 连接断开——竞技场已离线。刷新页面开新战局。'));
+      if(MP.everJoined&&phase==='play'){
+        // A dropped line is usually a few seconds of bad wifi: try to get back into the same room.
+        if(MP.tries<5){ setTimeout(()=>{ if(!MP.connected&&phase==='play') mpConnect(MP.url); },1500*Math.pow(1.7,MP.tries++));
+          flashPrompt(T('🌐 Connection lost — getting you back in…','🌐 断线了——正在重新连接……')); }
+        else flashPrompt(T('🌐 Still no connection. You can sail on alone, or reload the page to join again.','🌐 还是连不上。你可以自己接着玩，或者刷新页面重新加入。'));
+      }
       mpRenderPanel(); };
-    MP.ws.onerror=()=>{ const s=document.querySelector('#mpStatus'); if(s)s.textContent=trText('Connection failed.'); };
+    MP.ws.onerror=()=>{ MP.failed=T('The online server is not answering right now. The campaign works without it.','联机服务器现在没有回应。战役不用联网也能玩。'); mpRenderPanel(); };
     MP.ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(err){ return; } mpHandleMessage(m); };
-  }catch(err){ const s=document.querySelector('#mpStatus'); if(s)s.textContent=trText('Could not reach that server.'); }
+  }catch(err){ MP.failed=trText('Could not reach that server.'); mpRenderPanel(); }
 }
 function mpJoinRoom(serverName,side,shipId){
   if(!MP.ws||!MP.connected) return;
@@ -5456,13 +5465,14 @@ function mpHandleMessage(m){
     MP.active=true; MP.room=m.server; MP.side=m.side; MP.id=m.id;
     MP.peers.forEach((p,id)=>mpRemovePeer(id));
     (m.peers||[]).forEach(p=>mpSpawnPeer(p));
+    if(MP.everJoined&&phase==='play'){ MP.tries=0; flashPrompt(T('🌐 Back online.','🌐 重新连上了。'),'ok'); return; }   // same battle, same ship
     mpStartMatch(m.spawn);
   }
   else if(m.type==='playerJoined'){ if(m.player&&m.player.id!==MP.id) mpSpawnPeer(m.player); }
   else if(m.type==='playerLeft'){ mpRemovePeer(m.id); }
   else if(m.type==='playerSideChanged'){ const p=MP.peers.get(m.id); if(p) p.side=m.side; }
   else if(m.type==='state'){ if(m.from&&m.from!==MP.id) mpUpdatePeerState(m.from,m.state,m.side); }
-  else if(m.type==='error'){ const s=document.querySelector('#mpStatus'); if(s)s.textContent=m.message||trText('Error.'); }
+  else if(m.type==='error'){ const s=document.querySelector('#mpStatus'); if(s)s.textContent=trText(String(m.message||'Error.')); }
 }
 function mpStartMatch(spawn){
   const o=document.getElementById('mpPanel'); if(o) o.style.display='none';
@@ -5482,7 +5492,7 @@ function mpStartMatch(spawn){
   wireGameInput();                 // mouse look / fire — MP can be the first war of the session
   updateMode();
   flashPrompt(T('🌐 Joined '+(MP.room&&MP.room.name||'the server')+' as '+MP.side.toUpperCase()+' — '+MP.peers.size+' other captain(s) aboard.',
-    '🌐 已加入 '+(MP.room&&MP.room.name||'服务器')+'，你是'+MP.side.toUpperCase()+'方——房里还有 '+MP.peers.size+' 位舰长。'));
+    '🌐 已加入 '+(MP.room&&MP.room.name||'服务器')+'，你是'+(MP.side==='red'?'红':'蓝')+'方——房里还有 '+MP.peers.size+' 位舰长。'));
 }
 function mpSpawnPeer(p){
   if(!p||p.id===MP.id||MP.peers.has(p.id)||typeof buildAIShipModel!=='function') return;
@@ -5497,10 +5507,12 @@ function mpSpawnPeer(p){
   MP.peers.set(p.id,peer);
 }
 function mpApplyState(peer,st){
-  if(!st) return;
-  peer.targetPos.set(st.x||0,0,st.z||0);
-  peer.targetHeading=st.heading||0;
-  if(st.hp!=null) peer.hp=st.hp; if(st.maxhp!=null) peer.maxhp=st.maxhp;
+  if(!st||typeof st!=='object') return;
+  // From another player's browser: anything that is not a number would send their ship to nowhere.
+  const n=(v,was)=>typeof v==='number'&&isFinite(v)?Math.max(-2e4,Math.min(2e4,v)):was;
+  peer.targetPos.set(n(st.x,peer.targetPos.x),0,n(st.z,peer.targetPos.z));
+  peer.targetHeading=n(st.heading,peer.targetHeading)%(Math.PI*2);
+  peer.hp=n(st.hp,peer.hp); peer.maxhp=n(st.maxhp,peer.maxhp);
 }
 function mpUpdatePeerState(id,state,side){
   let peer=MP.peers.get(id);
@@ -10850,7 +10862,7 @@ function actionPlan(){
   if(harborOpen)   return {t:zh?'海港指挥部':'HARBOR', rows:[R('Click','buy a fleet upgrade','点击购买舰队升级'), R('H','close','关闭')], more:[], panel:true};
   if(buildOpen)    return {t:zh?'岛屿工程':'ENGINEERS', rows:[R('Click','build a defence','点击建造防御'), R('B','close','关闭')], more:[], panel:true};
   if(settingsOpen) return {t:zh?'设置':'SETTINGS', rows:[R('K','close','关闭')], more:[], panel:true};
-  if(tacticalOpen) return {t:zh?'战术地图':'TACTICAL MAP', rows:[R('Click','pick a target','点击选择目标'), R('N','close','关闭')], more:[], panel:true};
+  if(tacticalOpen) return {t:zh?'战术地图':'TACTICAL MAP', rows:[R('N','close','关闭')], more:[], panel:true};
   if(photoMode)    return {t:zh?'拍照模式':'PHOTO MODE', rows:[
       R('WASD','fly the camera','移动镜头'), R('Space','up','上升'), R('Shift','down','下降'),
       R('Mouse','look','鼠标转视角'), R('L','exit','退出')], more:[], panel:true};
@@ -10878,7 +10890,7 @@ function actionPlan(){
   if(drivingTank) return {t:zh?'开坦克':'DRIVING A TANK', rows:[
     R('W/S','drive','前进 / 后退'), R('A/D','turn','左右转'),
     R('Mouse','aim','鼠标瞄准'), R('Click','fire','开炮'),
-    R('G','float on water / drive on land','切换 水上漂 / 陆地开'), R('T','change view','切换视角'),
+    R('G',drivingTank.onDeck?'put the tank ashore':'back onto your ship',drivingTank.onDeck?'开下船':'开回船上'), R('T','change view','切换视角'),
     R('E','get out','下车')], more:always};
 
   if(onFoot){
@@ -10887,7 +10899,9 @@ function actionPlan(){
       R('Click','rifle','开枪')], more:always};
     const rows=[R('WASD', footLand?'walk':'swim', footLand?'走动':'游泳'), R('Mouse','look','鼠标看四周'),
       R('Click','fire your gun','开枪'), R('Q','switch weapon','换武器')];
-    if(footLand){ rows.push(R('E','board a tank','上坦克'), R('B','build a defence','建造防御')); }
+    if(nearestFieldTank()) rows.push(R('E','get in the tank','上坦克'));
+    if(boardableEnemyShip()) rows.push(R('E','take this ship','夺下这条船'));
+    if(canBuild) rows.push(R('B','build a defence','建造防御'));
     rows.push(landCampaignMode ? R('','capture the command posts','占领指挥所') : R('G','back aboard your ship','回到船上'));
     return {t: landCampaignMode?(zh?'空降突击':'AIRBORNE ASSAULT'):(footLand?(zh?'登岸':'ASHORE'):(zh?'游泳中':'SWIMMING')),
             rows:rows.filter(r=>r[0]||r[1]), more:always};
@@ -11054,7 +11068,8 @@ function toggleHelp(force){
   const cs=document.getElementById('helpCourse');
   cs.textContent=T('🎓 Take the training course','🎓 去上新手教程');
   cs.onclick=()=>{ const i=SANDBOX_MAPS.findIndex(m=>m.training); if(i<0) return;
-    toggleHelp(false); currentSandboxIdx=i; quickMode=false; markCourseSeen(); chooseShip('destroyer'); };
+    // the war you leave for a lesson has to be there when you come back
+    toggleHelp(false); saveWar(); currentSandboxIdx=i; quickMode=false; markCourseSeen(); chooseShip('destroyer'); };
   // There was no way out of a battle at all: the only exit in the game was the reload button on
   // the results screen, which you only reach by winning or losing. Being stuck and being unable
   // to leave are the same problem twice.

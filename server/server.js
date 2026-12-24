@@ -13,6 +13,8 @@ const ROOM_IDLE_MS = 20 * 60 * 1000;
 const CLIENT_IDLE_MS = 45 * 1000;
 const MAX_ROOMS = 32;
 const MAX_PLAYERS_PER_ROOM = 16;
+const MAX_PACKET_BYTES = 4096;      // a ship's state is about 150
+const PACKETS_PER_SECOND = 30;      // the game sends 7
 const DEFAULT_ROOM_NAMES = [
   'Pacific One',
   'Iron Strait',
@@ -69,8 +71,22 @@ function roomIdFrom(name) {
 }
 
 function cleanText(value, max = 80) {
-  return String(value ?? '').replace(/[^\w .:'-]/g, '').trim().slice(0, max);
+  // letters and digits of any language: a captain called 小明 is not "Captain 3f2a"
+  return [...String(value ?? '').replace(/[^\p{L}\p{N}_ .:'-]/gu, '').trim()].slice(0, max).join('');
 }
+
+// What one ship may say about itself. Everything a stranger sends is copied to the whole room, so
+// only the fields the game reads go through, and only when they are what they claim to be.
+function shipState(raw) {
+  const out = {};
+  for (const key of ['x', 'z', 'heading', 'hp', 'maxhp']) {
+    if (typeof raw[key] === 'number' && Number.isFinite(raw[key])) out[key] = raw[key];
+  }
+  if (typeof raw.shipId === 'string') out.shipId = cleanText(raw.shipId, 24);
+  return out;
+}
+
+const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
 function safeJson(data) {
   try {
@@ -118,9 +134,10 @@ function parseBody(req) {
       if (body.length > 8192) req.destroy();
     });
     req.on('end', () => {
-      try { resolve(body ? JSON.parse(body) : {}); }
+      try { const parsed = body ? JSON.parse(body) : {}; resolve(isMap(parsed) ? parsed : {}); }
       catch { resolve({}); }
     });
+    req.on('close', () => resolve({}));
     req.on('error', () => resolve({}));
   });
 }
@@ -187,7 +204,12 @@ async function serveStatic(res, urlPath) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => {
+  // a request that goes wrong is one bad answer, never the end of every battle on this server
+  route(req, res).catch(() => { if (!res.headersSent) writeJson(res, 500, { error: 'Server error' }); else res.end(); });
+});
+
+async function route(req, res) {
   // Route on the PATH alone. req.url carries the query string, so every route below used
   // to miss on a documented debug flag — /?touch=1 and /?sw=1 both 404'd on this server.
   const path0 = (req.url || '/').split('?')[0];
@@ -214,9 +236,9 @@ const server = http.createServer(async (req, res) => {
     return writeJson(res, 201, { server: room.summary() });
   }
   writeJson(res, 404, { error: 'Not found' });
-});
+}
 
-const wss = new WebSocketServer({ server, path: '/play' });
+const wss = new WebSocketServer({ server, path: '/play', maxPayload: MAX_PACKET_BYTES });
 
 wss.on('connection', ws => {
   const client = {
@@ -227,15 +249,23 @@ wss.on('connection', ws => {
     ws,
     lastSeenAt: Date.now(),
     state: {},
+    allowance: PACKETS_PER_SECOND,
+    allowanceAt: Date.now(),
   };
 
   send(ws, { type: 'welcome', id: client.id, servers: allRooms() });
 
   ws.on('message', raw => {
-    client.lastSeenAt = Date.now();
+    const now = Date.now();
+    client.lastSeenAt = now;
+    client.allowance = Math.min(PACKETS_PER_SECOND, client.allowance + (now - client.allowanceAt) / 1000 * PACKETS_PER_SECOND);
+    client.allowanceAt = now;
+    if (client.allowance < 1) return;      // dropped without an answer: answering would double the flood
+    client.allowance -= 1;
     let msg;
     try { msg = JSON.parse(raw.toString()); }
     catch { return send(ws, { type: 'error', message: 'Bad JSON packet.' }); }
+    if (!isMap(msg)) return send(ws, { type: 'error', message: 'Bad JSON packet.' });
 
     if (msg.type === 'listServers') return send(ws, { type: 'servers', servers: allRooms() });
 
@@ -243,7 +273,7 @@ wss.on('connection', ws => {
       const side = ['blue', 'red', 'spectator'].includes(msg.side) ? msg.side : 'spectator';
       const room = getOrCreateRoom(msg.server || msg.room || DEFAULT_ROOM_NAMES[0], msg.mode);
       if (!room) return send(ws, { type: 'error', message: 'No room slots available.' });
-      if (!client.room && room.clients.size >= MAX_PLAYERS_PER_ROOM) {
+      if (client.room !== room && room.clients.size >= MAX_PLAYERS_PER_ROOM) {
         return send(ws, { type: 'error', message: 'That server is full.' });
       }
       leaveRoom(client);
@@ -291,8 +321,13 @@ wss.on('connection', ws => {
       });
     }
 
-    if (msg.type === 'input' || msg.type === 'state' || msg.type === 'fire' || msg.type === 'event') {
-      client.state = msg.type === 'state' && msg.state && typeof msg.state === 'object' ? msg.state : client.state;
+    if (msg.type === 'state') {
+      if (!isMap(msg.state)) return;
+      client.state = shipState(msg.state);
+      return broadcast(room, { type: 'state', state: client.state, from: client.id, side: client.side, t: Date.now() }, ws);
+    }
+
+    if (msg.type === 'input' || msg.type === 'fire' || msg.type === 'event') {
       return broadcast(room, { ...msg, from: client.id, side: client.side, t: Date.now() }, ws);
     }
 

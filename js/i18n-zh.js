@@ -467,6 +467,9 @@ const ZH_EXACT_KID = {
   'Could not reach that server.': '联系不上那台服务器。',
   'Error.': '出错了。',
 
+  'That server is full.': '这个房间满了，换一个吧。',
+  'No room slots available.': '房间都满了，等一会儿再来。',
+
   // ---- 致命错误卡片 ----
   '⚠ GAME ERROR': '⚠ 游戏出错了',
   'The battle stopped safely instead of silently freezing. Reload to restart the renderer.': '战斗已经安全停下，而不是悄悄卡死。刷新页面就能重启游戏画面。',
