@@ -715,6 +715,8 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   .touch-look:after{content:attr(data-label);font-size:var(--sm);}
   body.touch-ready #sysBtn,body.touch-ready #sushiBtn{width:44px;height:44px;}
   body.touch-ready #frGear{min-width:44px;min-height:44px;}
+  body.touch-ready .tbtn{font-family:system-ui,sans-serif;font-weight:700;}
+  body.touch-ready .tbtn.long{font-size:12.5px!important;letter-spacing:-.2px!important;}   /* INSTALL has to stay inside its button */
   body.touch-ready #tut .ts{pointer-events:auto;padding:10px 18px;}
   @media (max-width:760px) and (orientation:portrait){
     body.touch-ready #touchHint{display:none;}
@@ -731,11 +733,11 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
     body.touch-ready #tut .tt{font-size:19px;padding:11px 16px;}
     body.touch-ready.lesson #leftCol{display:none;}
     body.touch-ready .touch-stick{left:12px;bottom:112px;width:128px;height:128px;}
-    body.touch-ready .touch-look{right:12px;bottom:112px;width:178px;height:150px;}
-    body.touch-ready #touchButtons{right:12px;bottom:272px;grid-template-columns:repeat(3,54px);gap:8px;align-items:end;}
+    body.touch-ready .touch-look{right:12px;bottom:112px;width:196px;height:150px;}
+    body.touch-ready #touchButtons{right:12px;bottom:272px;grid-template-columns:repeat(3,60px);gap:8px;align-items:end;}
     body.touch-ready #touchButtons .tbtn{height:48px;font-size:var(--sm);letter-spacing:0;padding:0;}
     body.touch-ready #touchButtons .tbtn.primary{height:58px;}
-    body.touch-ready #nextstep{left:12px;transform:none;bottom:252px;width:calc(100vw - 214px);max-width:none;text-align:left;}
+    body.touch-ready #nextstep{left:12px;transform:none;bottom:252px;width:calc(100vw - 232px);max-width:none;text-align:left;}
     body.touch-ready #claude{left:12px;bottom:auto;top:212px;align-items:flex-start;}
     body.touch-ready #claudeBubble:after{bottom:auto;top:10px;}
     body.touch-ready.lesson #claude{display:none;}
@@ -747,16 +749,22 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   }
   @media (max-width:760px) and (orientation:portrait) and (max-height:760px){
     body.touch-ready #claudeBubble{display:none!important;}   /* a small phone has no water to spare */
-    body.touch-ready #leftCol{top:254px;max-height:60px;}
+    body.touch-ready #leftCol{top:254px;max-height:60px;width:calc(100vw - 232px);}
   }
   @media (pointer:coarse) and (max-height:560px){
-    body.touch-ready #touchUtility{top:52px;}
+    body.touch-ready #objective{top:12px;left:140px;right:140px;}
+    body.touch-ready #touchUtility{top:60px;}
+    body.touch-ready .touch-stick{width:104px;height:104px;left:14px;bottom:60px;}
+    body.touch-ready .touch-look{width:150px;height:118px;right:12px;bottom:60px;}
+    body.touch-ready #claude{top:170px;}
+    body.touch-ready #claudeBubble{display:none!important;}
+    body.touch-ready #hud #nextstep,#hud #nextstep{bottom:112px;}
     body.touch-ready #touchUtility .tbtn{height:40px;min-width:46px;}
     body.touch-ready #touchUtility [data-act="menu"]{display:none;}
-    body.touch-ready #touchButtons{grid-template-columns:repeat(6,48px);bottom:8px;}
+    body.touch-ready #touchButtons{grid-template-columns:repeat(6,54px);bottom:8px;}
     body.touch-ready #touchButtons .tbtn,body.touch-ready #touchButtons .tbtn.primary{height:44px;padding:0;letter-spacing:0;}
-    body.touch-ready #comms{top:100px!important;}
-    body.touch-ready #minimap{top:64px;}
+    body.touch-ready #comms{top:106px!important;max-height:60px;overflow:hidden;}
+    body.touch-ready #minimap{top:64px;width:100px;height:100px;}
   }
 </style>
 </head>
@@ -5009,7 +5017,7 @@ function touchButtonLabel(act){
 function refreshTouchControls(){
   if(!mobileControlsReady)return;
   document.querySelectorAll('#touchControls .tbtn').forEach(b=>{
-    const act=b.dataset.act;b.textContent=touchButtonLabel(act);
+    const act=b.dataset.act;b.textContent=touchButtonLabel(act);b.classList.toggle('long',b.textContent.length>5);
     b.classList.toggle('on',(act==='view'&&fpv)||(act==='shop'&&shopOpen)||(act==='harbor'&&harborOpen)||(act==='build'&&buildOpen)||(act==='map'&&tacticalOpen)||(act==='menu'&&sysMenuOpen));
     const deadHere=(act==='special'&&piloting&&(!piloting.plane.def.bomb))||(act==='bail'&&!piloting&&!playerShipLost);   // nothing to bail out of
     b.style.visibility=deadHere?'hidden':'visible';
