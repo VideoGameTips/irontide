@@ -12218,8 +12218,9 @@ function initSplash(){
   splashWords();
   // Any click or key gets you past it, and it clears itself regardless — a splash you cannot
   // skip is the single most annoying thing a game can open with.
-  sp.addEventListener('click', dismissSplash);
-  addEventListener('keydown', dismissSplash, {once:true});
+  const open=()=>{ if(!(window.Sushi&&window.takeNewVersion&&takeNewVersion())) dismissSplash(); };
+  sp.addEventListener('click', open);
+  addEventListener('keydown', open, {once:true});
   // On the site no game moves on by itself (its game standard): it waits for that click, once a visit.
   // Leaving a battle reloads the page, and then it only covers the loading.
   let seen=false; try{ seen=!!sessionStorage.getItem('ironTideTitleSeen'); sessionStorage.setItem('ironTideTitleSeen','1'); }catch(e){}
@@ -12692,13 +12693,16 @@ function start3D(){ try{ initThree(); initWaterBase(); loop(); consumeRetryInten
   const forced=new URLSearchParams(location.search).get('sw')==='1';
   if(local && !forced){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); return; }
   // The worker hands out its copy first, so a new version used to wait for the visit after next.
-  // When it arrives while the player is still choosing, start over with it; never during a battle.
-  const had=!!navigator.serviceWorker.controller; let swapped=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(!had||swapped||phase!=='select'||MP.connected) return;
-    const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
-    swapped=true; location.reload();
-  });
+  // A page never jumps by itself (the site's rule), so a new version that has arrived is taken with
+  // the press that opens the title card, or while nobody is looking; never during a battle.
+  const had=!!navigator.serviceWorker.controller; let arrived=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had) arrived=true; });
+  window.takeNewVersion=()=>{
+    if(!arrived||phase!=='select'||MP.connected) return false;
+    const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    arrived=false; location.reload(); return true;
+  };
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) takeNewVersion(); });
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 if(window.THREE){ start3D(); }
