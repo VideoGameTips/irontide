@@ -11004,9 +11004,15 @@ function quitToMenu(){
   if(!confirm(resumable ? T('Save this war and return to the menu? You can carry on from the menu.',
                             '保存这一局并回到菜单？之后可以从菜单继续。')
                         : T('Leave this battle? Progress in it is lost.','离开这一局？这局的进度会丢掉。'))) return;
-  if(resumable) saveWar(); else clearSave();
+  leaveWar(resumable);
+}
+// A lesson, a test range or a quick battle has no save of its own: leaving one must not throw away
+// the campaign war that is waiting on the menu.
+function leaveWar(resumable){
+  if(resumable) saveWar(); else if(ownsSave()) clearSave();
   location.reload();          // the one guaranteed-clean world reset this single-file game has
 }
+function ownsSave(){ return currentSandboxIdx<0&&!quickMode&&!MP.active&&!MP.everJoined; }
 function renderSysMenu(){
   const m=document.getElementById('sysMenu'); if(!m) return;
   const resumable = !quickMode && currentSandboxIdx<0 && phase==='play';
@@ -11081,8 +11087,7 @@ function toggleHelp(force){
     if(!confirm(resumable ? T('Save this war and return to the menu? You can carry on from the menu.',
                               '保存这一局并回到菜单？之后可以从菜单继续。')
                           : T('Leave this battle? Progress in it is lost.','离开这一局？这局的进度会丢掉。'))) return;
-    if(resumable) saveWar(); else clearSave();
-    location.reload();          // the one guaranteed-clean world reset this single-file game has
+    leaveWar(resumable);
   };
   document.getElementById('helpClose').textContent=T('Back to the battle  (Esc)','回到战斗　(Esc)');
   document.getElementById('helpClose').onclick=()=>toggleHelp(false);
@@ -11777,7 +11782,7 @@ function endGame(win,msg){
   closePanelsForEnd();
   phase='over';
   const mpMatch=!!(MP.active||MP.everJoined);        // a shared arena is not the campaign: keep the solo save, record, wear and rival arc untouched
-  if(!mpMatch) clearSave();   // the war is decided — nothing to resume
+  if(ownsSave()) clearSave();   // the war is decided — nothing to resume
   playEndMusic();                                   // the full naval score swells up when the battle ends — victory or defeat
   if(win&&!mpMatch) recordShipWear();                // note how battered the ship ended up, for next mission
   const oldRank=careerRank();
@@ -12560,7 +12565,15 @@ function start3D(){ try{ initThree(); initWaterBase(); loop(); consumeRetryInten
   const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const forced=new URLSearchParams(location.search).get('sw')==='1';
   if(local && !forced){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); return; }
-  try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
+  // The worker hands out its copy first, so a new version used to wait for the visit after next.
+  // When it arrives while the player is still choosing, start over with it; never during a battle.
+  const had=!!navigator.serviceWorker.controller; let swapped=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!had||swapped||phase!=='select'||MP.connected) return;
+    const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    swapped=true; location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 if(window.THREE){ start3D(); }
 else { let n=0, cdnTried=false; (function wait(){ if(window.THREE){ start3D(); }

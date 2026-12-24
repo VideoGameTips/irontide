@@ -3,7 +3,7 @@
 // UPDATE CONVENTION: this is a single-file game with no build step, so whenever
 // index.html or any vendored script changes, bump the version suffix below —
 // the old cache is deleted on activate and clients pick up the new one.
-const CACHE = 'irontide-v111';
+const CACHE = 'irontide-v112';
 const ASSETS = [
   './',
   'manifest.json',
@@ -25,7 +25,9 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // 'reload' goes past the browser's own cache: a new version must not be built out of old files.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -54,7 +56,9 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => {
       const net = fetch(e.request).then(res => {
-        if (res && res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
+        // Kept under the address without its ?…: a copy filed under '?lang=zh' was never the one
+        // handed out, so the page itself stayed old for whoever came in through such a link.
+        if (res && res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(u.origin + u.pathname, cp)); }
         return res;
       }).catch(() => hit);
       return hit || net;   // cached copy immediately, fresh copy for next time
