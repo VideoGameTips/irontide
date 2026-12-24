@@ -354,6 +354,55 @@ suite('honest career growth across a long offline gap is NOT flagged', async () 
   assert.equal(row.career_ok, 1, 'flags were: ' + row.flags);
 });
 
+suite('stars and medals beyond what the game holds are kept off the mastery board', async () => {
+  const p = 'masteryliar-001';
+  const s = await startRun({ player: p, map: 2 });
+  backdate(s.session_id, 400);
+  const res = await finish(s, goodRun({ stars_total: 999999, medals: 999999 }), { player: p });
+  assert.equal(res.status, 200);
+  assert.match(runBySession(s.session_id).flags, /mastery-range/);
+  const board = await get('/board?type=mastery', p);
+  assert.equal(board.json.me, null, 'the invented total is not on the board');
+
+  // everything the game can give is still believed
+  const F = SC.FACTS, q = 'masterfull-0001';
+  const s2 = await startRun({ player: q, map: 2 });
+  backdate(s2.session_id, 400);
+  await finish(s2, goodRun({ stars_total: F.theaters.length * 3, medals: F.medals, completed: true }), { player: q });
+  assert.ok((await get('/board?type=mastery', q)).json.me, 'a perfect captain ranks');
+});
+
+suite('changing the captain id does not get around the limit for one address', async () => {
+  const start = (i) => fetch(base + '/run/start', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.90' },
+    body: JSON.stringify({ player_id: 'flood-' + String(i).padStart(6, '0'), callsign: { a: 0, b: 0 }, mode: 'campaign', map_idx: 0, difficulty: 'normal' }),
+  }).then((r) => r.status);
+  for (let i = 0; i < 120; i++) assert.equal(await start(i), 200);
+  assert.equal(await start(500), 429);
+  const forget = (i) => fetch(base + '/forget', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.90' },
+    body: JSON.stringify({ player_id: 'flood-' + String(i).padStart(6, '0') }),
+  }).then((r) => r.status);
+  let last = 200;
+  for (let i = 0; i < 40 && last === 200; i++) last = await forget(i);
+  assert.equal(last, 429);
+});
+
+suite('an address that is not an address is answered, and the server keeps running', async () => {
+  const net = require('node:net');
+  const { port } = srv.address();
+  const reply = await new Promise((resolve) => {
+    const c = net.connect(port, '127.0.0.1', () => c.write('GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'));
+    let got = '';
+    c.on('data', (d) => { got += d; });
+    c.on('close', () => resolve(got));
+    c.on('error', () => resolve(got));
+    setTimeout(() => c.destroy(), 1500);
+  });
+  assert.match(reply, /^HTTP\/1\.1 400/);
+  assert.equal((await get('/health')).status, 200);
+});
+
 // ---- practice, privacy, admin --------------------------------------------------------
 
 suite('a practice run is recorded but never shown', async () => {

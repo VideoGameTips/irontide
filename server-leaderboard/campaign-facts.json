@@ -10,6 +10,7 @@
   "offensiveMaxHulls": 6,
   "parBase": 240,
   "parPerEnemy": 80,
+  "medals": 100,
   "theaters": [
     {
       "idx": 0,

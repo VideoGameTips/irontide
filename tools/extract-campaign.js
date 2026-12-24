@@ -35,6 +35,16 @@ function extractArray(html, decl) {
   return new Function(`"use strict"; return ${literal};`)();
 }
 
+// How many medals exist, so that nobody can claim more. The list is built by one self-contained
+// function; T() only picks a language when a name is read, and none is read here.
+function countMedals(html) {
+  const decl = 'const ACHIEVEMENTS=';
+  const i = html.indexOf(decl), end = '\n})();';
+  const j = html.indexOf(end, i);
+  if (i < 0 || j < 0) throw new Error('could not find ACHIEVEMENTS in index.html');
+  return new Function('T', `"use strict"; return (${html.slice(i + decl.length, j + end.length - 1)}).length;`)((en) => en);
+}
+
 function build() {
   const html = fs.readFileSync(SRC, 'utf8');
   const campaign = extractArray(html, 'const CAMPAIGN=[');
@@ -78,6 +88,7 @@ function build() {
     // endGame star/par formula: parT = 240 + enemies * 80
     parBase: 240,
     parPerEnemy: 80,
+    medals: countMedals(html),
     theaters,
   };
 }

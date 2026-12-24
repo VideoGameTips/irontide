@@ -259,8 +259,9 @@ async function handleStart(req, res, ipHash) {
   if (!SC.DIFFICULTIES.includes(body.difficulty)) return json(res, 400, { error: 'bad-difficulty' });
   const mapIdx = intOr(body.map_idx, -1);
 
-  if (!rateLimit(`start:${playerId}`, 40, 3600)) return json(res, 429, { error: 'rate' });
+  // The address first: an id is free to make up, and each new one would leave a bucket behind.
   if (!rateLimit(`start:ip:${ipHash}`, 120, 3600)) return json(res, 429, { error: 'rate' });
+  if (!rateLimit(`start:${playerId}`, 40, 3600)) return json(res, 429, { error: 'rate' });
 
   // If the player was signed in when the war began, they gave us the Sushi ID run they
   // opened. Resolve it server-to-server; a run id we cannot verify simply means this war
@@ -360,6 +361,7 @@ async function handleFinish(req, res, ipHash) {
   const starsTotal = Math.max(0, intOr(body.stars_total, 0));
   const medals = Math.max(0, intOr(body.medals, 0));
   const completed = body.completed ? 1 : 0;
+  if (!SC.masteryPossible(starsTotal, medals)) { careerOk = 0; careerFlags.push('mastery-range'); }
 
   // ---- status ----
   // A run that used the money cheat is recorded rather than dropped: career score is
@@ -469,11 +471,12 @@ function handleBoard(req, res, url) {
   return json(res, 200, out);
 }
 
-async function handleForget(req, res) {
+async function handleForget(req, res, ipHash) {
   const body = parseJson(await readBody(req));
   if (!body) return json(res, 400, { error: 'bad-json' });
   const playerId = String(body.player_id || '');
   if (!/^[a-zA-Z0-9_-]{8,64}$/.test(playerId)) return json(res, 400, { error: 'bad-player-id' });
+  if (!rateLimit(`forget:ip:${ipHash}`, 30, 3600)) return json(res, 429, { error: 'rate' });
   if (!rateLimit(`forget:${playerId}`, 5, 3600)) return json(res, 429, { error: 'rate' });
   const n = S.forgetPlayer.run(playerId).changes;
   return json(res, 200, { ok: true, hidden: n });
@@ -534,7 +537,10 @@ function parseJson(buf) {
 }
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
+  // `GET //` is a legal request line and not a legal URL. Thrown out here, outside the promise
+  // below, it would end the process: one bad address and nobody has a leaderboard.
+  let url;
+  try { url = new URL(req.url, 'http://localhost'); } catch (e) { return json(res, 400, { error: 'bad-url' }); }
   // Caddy strips the prefix with handle_path; stripping it again here means the same
   // URLs work whether you go through the proxy or hit the port directly.
   if (url.pathname.startsWith(API_PREFIX)) url.pathname = url.pathname.slice(API_PREFIX.length) || '/';
@@ -555,7 +561,7 @@ const server = http.createServer((req, res) => {
 
       if (req.method === 'POST' && url.pathname === '/run/start') return handleStart(req, res, ipHash);
       if (req.method === 'POST' && url.pathname === '/run/finish') return handleFinish(req, res, ipHash);
-      if (req.method === 'POST' && url.pathname === '/forget') return handleForget(req, res);
+      if (req.method === 'POST' && url.pathname === '/forget') return handleForget(req, res, ipHash);
 
       if (req.method === 'GET' && url.pathname === '/board') {
         if (!rateLimit(`board:ip:${ipHash}`, 240, 300)) return json(res, 429, { error: 'rate' });

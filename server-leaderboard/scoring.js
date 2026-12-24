@@ -118,6 +118,11 @@ function starsFor(r) {
   return 1 + (r.duration_s <= parSeconds(r.map_idx) ? 1 : 0) + (r.ships_lost === 0 ? 1 : 0);
 }
 
+// What one captain can own at most: three stars on every theater, and every medal once.
+function masteryPossible(starsTotal, medals) {
+  return starsTotal <= FACTS.theaters.length * 3 && medals <= FACTS.medals;
+}
+
 function masteryScore(starsTotal, medals, completed) {
   return (starsTotal || 0) * 2 + (medals || 0) * 5 + (completed ? 50 : 0);
 }
@@ -214,6 +219,6 @@ module.exports = {
   FACTS, DIFFICULTIES, MODES, SAFETY, MIN_WAR_SECONDS, weekStart,
   theaterOf, parSeconds,
   maxHullsSpawned, maxPlanesDowned, maxIslandsTaken, maxCareerDelta,
-  warScore, careerScoreOf, starsFor, masteryScore,
+  warScore, careerScoreOf, starsFor, masteryScore, masteryPossible,
   validateRun,
 };
