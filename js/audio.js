@@ -300,7 +300,7 @@ function sfxClick(){ if(!SFX.on||!SFX.ctx||!_voice(0.08)) return; const ctx=SFX.
   tg.gain.setValueAtTime(.09,t0);tg.gain.exponentialRampToValueAtTime(.001,t0+.032);tick.connect(tf);tf.connect(tg);tg.connect(SFX.master);tick.start(t0);tick.stop(t0+.04);
   const o=ctx.createOscillator(),g=ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(210,t0+.012); o.frequency.exponentialRampToValueAtTime(85,t0+.075);
   g.gain.setValueAtTime(.0001,t0+.012);g.gain.linearRampToValueAtTime(.045,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.08); o.connect(g); g.connect(SFX.master); o.start(t0+.012); o.stop(t0+.085); }
-function sfxEngine(){   // called each frame — picks the right continuous layer for what you're driving/flying
+function sfxEngine(dt=1/60){   // called each frame — picks the right continuous layer for what you're driving/flying
   if(!SFX.ctx||!SFX.gain) return;
   let rumble=0,rf=50, wind=0,wf=900, whine=0,whf=400, rotorNoise=0,rotorTone=0,rtf=58,rlf=11;
   if(phase==='play' && !gamePaused()){
@@ -335,7 +335,7 @@ function sfxEngine(){   // called each frame — picks the right continuous laye
   const storm=(phase==='play'&&typeof weatherForce==='function'&&weatherForce()>=0.9)?1:0;
   if(SFX.rainGain){
     const sea=(typeof weather==='object'&&weather.sea)?weather.sea:1;
-    const target=storm?1:0, rate=storm?0.018:0.032;SFX.rainLevel+=(target-SFX.rainLevel)*rate;SFX.rainPhase+=0.016;
+    const target=storm?1:0, rate=storm?0.018:0.032;SFX.rainLevel+=(target-SFX.rainLevel)*pull(rate,dt);SFX.rainPhase+=dt;
     const breathe=storm?(0.78+0.22*Math.sin(SFX.rainPhase*0.65)):1; // soft → loud → soft, never instant full rain
     const lvl=Math.max(0,Math.min(1,SFX.rainLevel))*breathe;
     _ramp(SFX.rainGain.gain, lvl*(0.03+Math.min(.025,sea*.007)));
@@ -347,7 +347,7 @@ function sfxEngine(){   // called each frame — picks the right continuous laye
   // and slowing down is audible.
   if(SFX.seaGain){
     const seaState=(typeof weather==='object'&&weather.sea)?weather.sea:1;
-    SFX.seaPhase+=0.016;
+    SFX.seaPhase+=dt;
     const atSea=(phase==='play'&&!landCampaignMode)?1:0;
     const swell=0.72+0.28*Math.sin(SFX.seaPhase*0.21)+0.09*Math.sin(SFX.seaPhase*0.53);
     _ramp(SFX.seaGain.gain, atSea*swell*(0.016+Math.min(0.028,seaState*0.009)));

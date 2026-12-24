@@ -893,6 +893,11 @@ function trText(s){ if(!isZh()||!s||typeof s!=='string') return s;
     if(!hit&&typeof ZH_PATTERNS_KID!=='undefined') for(const p of ZH_PATTERNS_KID){ const m=s.match(p.re); if(m){ out=p.out(m); break; } } }
   _trK=s; _trV=out; return out;
 }
+// Names other people picked (accounts, servers) are text, never markup.
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// "Move this fraction of the way every frame" was tuned at 60 frames a second. This is the same
+// pull per second on a 30, 60 or 144 Hz screen.
+const pull=(k,dt)=>1-Math.pow(1-k,Math.min(0.05,dt)*60);
 function catTr(zh,id,field,en){ if(!isZh()||!zh) return en; const d=zh[id]; return (d&&d[field])||en; }
 function trRank(n){ if(!isZh()) return n; return (typeof RANKS_ZH!=='undefined'&&RANKS_ZH[n])||trName(n); }  // 'Commander' means 中校 as a rank, 指挥官 as tank crew
 let menuSubEn=null;   // last contextual respawn/refusal message shown in #menu .sub — survives language switches
@@ -1798,7 +1803,7 @@ function updateGraphics(dt,t){
   }
   if(_foamRings) for(let i=0;i<_foamRings.length;i++) _foamRings[i].material.opacity=(0.13+0.07*Math.sin(t*1.4+i*1.7))*(W==='storm'?1.75:1);
   // ship wakes + spinning masthead radar: player + on-screen fleet
-  const rspin=(b)=>{ if(b&&b.group&&b.group.userData.radarBar) b.group.userData.radarBar.rotation.y+=dt*2.4; };
+  const rspin=(b)=>{ if(b&&b.group&&b.group.userData.radarBar) b.group.userData.radarBar.rotation.y+=dt*3.9; };
   if(player&&player.def&&!player._convertedToAlly){ const sp=player.speed||0; shipWake(player,player.def,dt,sp); bowSpray(player,player.def,dt,Math.abs(sp)); damageSmoke(player,dt); rspin(player.build); }
   allies.forEach(a=>{ if(a.sinkT===0&&!a.proxy){ const sp=a.vel?a.vel.length():0; shipWake(a,a.def,dt,sp); bowSpray(a,a.def,dt,sp); damageSmoke(a,dt); rspin(a.build); } });
   enemies.forEach(e=>{ if(e.sinkT===0&&!e.proxy){ const sp=e.vel?e.vel.length():0; shipWake(e,e.def,dt,sp); bowSpray(e,e.def,dt,sp); damageSmoke(e,dt); rspin(e.build); } });
@@ -1838,7 +1843,7 @@ function updateWeather(dt){
     weather.t-=dt;
     if(weather.t<=0){ weather.t=55+Math.random()*85;
       const r=Math.random(); weather.type = r<0.48?'clear':r<0.7?'overcast':r<0.86?'fog':r<0.955?'storm':r<0.972?'volcano':r<0.987?'tornado':'supercell';
-      if(phase==='play') flashPrompt(T('⛅ Weather: ','⛅ 天气：')+weather.type.toUpperCase()); } }
+      if(phase==='play') flashPrompt(trText('⛅ Weather: '+weather.type.toUpperCase())); } }
   const W=WTYPES[weather.type]||WTYPES.clear;
   weather.sea += (W.sea-weather.sea)*Math.min(1,dt*0.4);  // sea state eases in
   const day=(Math.sin(weather.tod*6.2832-1.5708)+1)/2;    // 0 midnight … 1 noon
@@ -1941,7 +1946,7 @@ function updateTornado(dt,t){
   if(!extremeWeather.tornado)spawnTornado();
   const tw=extremeWeather.tornado;if(!tw)return;
   tw.life-=dt;tw.pos.addScaledVector(tw.vel,dt);tw.group.position.copy(tw.pos);
-  tw.group.rotation.y+=dt*2.7;tw.group.children.forEach((c,i)=>{c.rotation.z+=dt*(1+i*.16);c.material.opacity=Math.max(0,.28*(tw.life/8));});
+  tw.group.rotation.y+=dt*2.7;tw.group.children.forEach((c,i)=>{c.rotation.z+=dt*(1+i*.16);c.material.opacity=.28*Math.max(0,Math.min(1,tw.life/8));});
   const affect=(s,isAlly)=>{ if(!s||s.sinkT>0||s.proxy)return; const pos=s===player?player.pos:s.pos, d=pos.distanceTo(tw.pos), R=160;
     if(d>R)return; const pull=(1-d/R);
     if(s!==player&&s.vel){const v=tw.pos.clone().sub(pos).setY(0).normalize().multiplyScalar(18*pull*dt);s.vel.add(v);}
@@ -2264,10 +2269,7 @@ function addShipGraphicDetails(g,def,L,B,deckY,enemy){
   }
   addNavalHardware(g,def,L,B,deckY,enemy);
 }
-function setShipWake(build,speed){
-  if(!build||!build.group)return;
-  if(build.group.userData.radarBar)build.group.userData.radarBar.rotation.y+=.025;
-}
+
 function addShipWeathering(g,def,L,B,deckY,enemy){
   const dark=new THREE.MeshBasicMaterial({color:0x101417,transparent:true,opacity:.34,depthWrite:false});
   const rust=new THREE.MeshBasicMaterial({color:enemy?0x5a261e:0x5b3824,transparent:true,opacity:.46,depthWrite:false});
@@ -3359,7 +3361,7 @@ function updateTankInteriorView(){
   if(active){drivingTank.group.visible=false;tankHiddenExterior=drivingTank.group;}
   if(tankInteriorView)tankInteriorView.visible=active;
 }
-function equipGun(id){ equippedGun=id; ownedGuns.add(id); refreshViewGun(); flashPrompt(T('Equipped ','已装备 ')+HANDHELD[id].name,'ok'); }
+function equipGun(id){ equippedGun=id; ownedGuns.add(id); refreshViewGun(); flashPrompt(trText('Equipped '+HANDHELD[id].name),'ok'); }
 function buyGun(id){ const W=HANDHELD[id];
   if(marketBlocked('gun',id,W))return;
   if(ownedGuns.has(id)){ equipGun(id); sfxClick(); buildShopUI(); return; }
@@ -3403,6 +3405,11 @@ function migrateCareer(c){
   const v=c.cv|0;
   if(v<2){ if(typeof c.rivalPhase!=='string') c.rivalPhase='intro'; }    // v1→v2: fields default in below
   for(const k of ['sunk','planes','islands','wins','losses','bosses']) if(typeof c[k]!=='number'||!isFinite(c[k])||c[k]<0) c[k]=0;
+  // A damaged field falls back to its default instead of stopping the menu from ever being drawn.
+  const isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  for(const k of ['mapsUnlocked','credits']) if(c[k]!=null&&!(typeof c[k]==='number'&&isFinite(c[k]))) delete c[k];
+  for(const k of ['achievements','marketOwned']) if(c[k]!=null&&!Array.isArray(c[k])) delete c[k];
+  for(const k of ['theaters','shipWear','licenses']) if(c[k]!=null&&!isMap(c[k])) delete c[k];
   c.cv=CAREER_VER; return c;
 }
 function loadCareer(){ try{ const c=migrateCareer(JSON.parse(localStorage.getItem('ironTideCareer'))); if(c) career={...career,...c}; }catch(e){} }
@@ -3650,7 +3657,7 @@ function buyCampaignMarketItem(key){
   if(career.credits<item.cost){flashPrompt(T('Need ◈'+item.cost+' market credits. You have ◈'+career.credits+'.',
     '需要 ◈'+item.cost+' 点信用，你只有 ◈'+career.credits+'。'));return;}
   career.credits-=item.cost;career.marketOwned.push(key);saveCareer();buildCampaignPicker();sfxClick();
-  flashPrompt(T('Marketplace blueprint purchased: ','已买下集市蓝图：')+(def.name||item.id)+' · ◈'+career.credits+' left');
+  flashPrompt(trText('Marketplace blueprint purchased: '+(def.name||item.id)+' · ◈'+career.credits+' left'));
 }
 function awardCareerCredits(win){
   ensureCareerMarket();
@@ -4345,7 +4352,7 @@ function fireDynamicEvent(ground){
   if(!(window._MAP&&window._MAP.weatherLock)) pool.push('weather');
   const ev=pool[Math.floor(Math.random()*pool.length)];
   if(ev==='reinforce'){ const n=1+Math.floor(Math.random()*2); for(let i=0;i<n;i++) spawnEnemy();
-    flashPrompt(T('⚠ Dominion reinforcements — '+n+' hull'+(n>1?'s':'')+' inbound!','⚠ 统治联邦增援——'+n+' 条船正在赶来！')); if(typeof sfxAlarm==='function') sfxAlarm();
+    flashPrompt(T('⚠ Dominion reinforcements — '+n+' hull'+(n>1?'s':'')+' inbound!','⚠ 多米宁增援——'+n+' 条船正在赶来！')); if(typeof sfxAlarm==='function') sfxAlarm();
     if(typeof comms==='function') comms(T('RADAR','雷达'),T('New surface contacts bearing from the enemy line.','敌方阵线方向出现新的水面目标。'),'#ff9a6a'); }
   else if(ev==='convoy'){ const a=spawnCargoConvoy();
     flashPrompt(T('📦 CONVOY INBOUND — escort '+a.callsign+' to '+(trName(a.convoyTarget&&a.convoyTarget.name)||'the forward line'),
@@ -4523,7 +4530,7 @@ function newSideObjective(){
   else if(r<0.5)  sideOb={kind:'sink',   goal:3, t:150, pay:700, base:sunk,       label:'BONUS: sink 3 warships'};
   else if(r<0.75) sideOb={kind:'planes', goal:3, t:120, pay:500, base:sessPlanes, label:'BONUS: down 3 aircraft'};
   else            sideOb={kind:'capture',goal:1, t:240, pay:900, base:controlledIslandCount(0), label:'BONUS: capture an island'};
-  flashPrompt(T('★ NEW OBJECTIVE — ','★ 新任务——')+sideOb.label+' ($'+sideOb.pay+')'); sfxClick();
+  flashPrompt(T('★ NEW OBJECTIVE — ','★ 新任务——')+trText(sideOb.label)+' ($'+sideOb.pay+')'); sfxClick();
 }
 // ===== CLAUDE — the ship's AI helper: pixel-crab mascot with contextual tips =====
 let claudeT=6, claudeIdx=-1, claudeHidden=false, claudeLastMsg='';
@@ -4778,13 +4785,29 @@ function submitChat(){
 
 // World actions that must reach the world even with the armory up (see the note where it is used).
 const ARMORY_PASSTHROUGH=new Set(['KeyE','KeyG','KeyC','KeyR','KeyV','KeyY','KeyX']);
+// Let go of everything at once. A key-up that happens while another window is in front (or while
+// Cmd is down on a Mac) never reaches the page, so the ship kept sailing and the gun kept firing.
+function releaseAllInput(){
+  for(const k in keys) keys[k]=0;
+  mouseDownFire=false; touchMoveId=null; touchLookId=null; resetTouchMove();
+}
+addEventListener('blur',releaseAllInput);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAllInput(); });
+const typingIn=el=>!!(el&&el.closest&&el.closest('input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable]'));
 addEventListener('keydown',e=>{
   if(chatOpen){
+    if(e.isComposing) return;                              // Enter that picks a Chinese word is not "send"
     if(e.code==='Enter'){e.preventDefault();submitChat();}
     else if(e.code==='Escape'){e.preventDefault();closeChat();}
     return;
   }
-  if(e.code==='Enter'&&!e.repeat){e.preventDefault();openChat();return;}
+  // Someone typing a name must not mute the game, open the settings or lose their spaces, and a
+  // browser shortcut (Cmd+R, Ctrl+F) is not a sonar ping or a gun mount.
+  if(typingIn(e.target)){ if(e.code==='Escape') e.target.blur(); return; }
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  // Only a battle takes Enter, Tab, Space and the arrows: on the menu they walk through the buttons.
+  const inBattle=phase==='play';
+  if(inBattle&&e.code==='Enter'&&!e.repeat){e.preventDefault();openChat();return;}
   // Help sits on top of everything, so it is the first thing Esc puts away — and while it is up
   // nothing else may act on a keystroke, or Esc would skip the tutorial behind it.
   if(helpOpen){
@@ -4804,7 +4827,7 @@ addEventListener('keydown',e=>{
       flashPrompt(T('Weapon put back — mount marker off','已放回武器——绿色标记关掉了')); return; }
     if(tutIdx>=0&&phase==='play') skipTutorial();
   }
-  keys[e.code]=1; if(e.code==='Tab'){ e.preventDefault(); toggleShop(); } if(e.code==='Space') e.preventDefault();
+  keys[e.code]=1; if(inBattle&&e.code==='Tab'){ e.preventDefault(); toggleShop(); } if(inBattle&&e.code==='Space') e.preventDefault();
   // The armory is a BROWSING panel: unlike the harbour, build, map, chat and settings panels it
   // does not freeze the war — the battle carries on behind it. But seven world actions guard on
   // panelOpen(), which counts the armory, so E/G/C/R/V/Y/X were dead keys while it was up, with
@@ -4813,7 +4836,7 @@ addEventListener('keydown',e=>{
   // idiom; these keys just never got it. F is absent on purpose: it has no panel guard, so
   // buy-then-place already works without shutting the armory you are shopping in.
   if(shopOpen && !freezingPanelOpen() && ARMORY_PASSTHROUGH.has(e.code)) toggleShop();
-  if(e.code==='ArrowUp'||e.code==='ArrowDown'||e.code==='ArrowLeft'||e.code==='ArrowRight') e.preventDefault();   // the elevator/aileron keys must not scroll the page
+  if(inBattle&&(e.code==='ArrowUp'||e.code==='ArrowDown'||e.code==='ArrowLeft'||e.code==='ArrowRight')) e.preventDefault();   // the elevator/aileron keys must not scroll the page
   if(e.code==='KeyF') tryPlace(); if(e.code==='KeyE') toggleMan(); if(e.code==='KeyG'){ if(drivingTank) tankLandToggle(); else toggleFoot(); }
   if(e.code==='KeyH') toggleHarbor(); if(e.code==='KeyM') sfxToggle(); if(e.code==='KeyC') toggleDive();
   if(e.code==='KeyJ'&&!e.repeat) musicToggle();   // J toggles the background music independently of sound FX
@@ -4835,7 +4858,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyO'&&!e.repeat) fleetOrderCmd();         // O cycles a fleet order (attack / capture / regroup)
   if(e.code==='KeyT'){ fpv=!fpv;   // T toggles first-person / cockpit view (V is taken by mines)
     if(piloting||drivingTank||manning||driving) flashPrompt(driving?(fpv?T('External chase view','外部跟随视角'):T('Bridge view','舰桥视角')):(fpv?T('First-person view','第一人称视角'):T('Chase view','跟随视角'))); } });
-addEventListener('keyup',e=>{ keys[e.code]=0; });
+addEventListener('keyup',e=>{ keys[e.code]=0; if(e.key==='Meta') releaseAllInput(); });
 
 // =====================================================================
 //  MOBILE / TOUCH CONTROLS — virtual stick + look pad + mode-aware buttons
@@ -5387,10 +5410,10 @@ function mpRenderPanel(){
   MP.servers.forEach(s=>{
     const row=document.createElement('div');
     row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:6px;background:rgba(255,255,255,0.02);border:1px solid #1c3145;border-radius:8px;font-size:12px;color:#cfe0ee';
-    row.innerHTML='<span>'+s.name+' <span style="color:#5f7a90">('+s.players+'/'+s.maxPlayers+')</span></span>';
+    row.innerHTML='<span>'+esc(s.name)+' <span style="color:#5f7a90">('+(s.players|0)+'/'+(s.maxPlayers|0)+')</span></span>';
     const btns=document.createElement('span');
     ['blue','red'].forEach(side=>{
-      const b=document.createElement('button'); b.textContent=side.toUpperCase();
+      const b=document.createElement('button'); b.textContent=side==='blue'?T('BLUE','蓝方'):T('RED','红方');
       b.style.cssText='cursor:pointer;margin-left:6px;background:'+(side==='blue'?'#1c3a5e':'#5e1c1c')+';color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:11px;letter-spacing:1px';
       b.onclick=()=>mpJoinRoom(s.name,side,'destroyer');
       btns.appendChild(b);
@@ -5851,6 +5874,7 @@ function makePlayerShip(shipId){
   // A ship left behind after a parachute is now owned by the friendly AI; do not
   // destroy that visible ally when the captain later requests a replacement.
   if(player && player.build && !player._convertedToAlly) destroyObject3D(player.build.group);
+  sweepTaxiingPlanes();
   placed.length=0; planes.length=0; crew.length=0; planeSpots.length=0;
   // launches in progress belong to the last battle's hulls — carrying them over leaves rolls
   // pointing at ships that no longer exist
@@ -5976,7 +6000,7 @@ function fitOutPlayerHull(){
     s.position.set(lx, def.deckY+(def.kind==='carrier'?0.5:0), lz); build.group.add(s);
     crew.push({mesh:s, base:new THREE.Vector3(lx,s.position.y,lz), phase:Math.random()*6.28, dir:Math.random()*6.28, t:Math.random()*6}); }
   // drivable tanks — bought from the Motor Pool (Tab), then parked on these deck slots
-  playerTanks.length=0; tankSpots.length=0;
+  keepTanksAshore(); tankSpots.length=0;
   const dTop=def.deckY+(def.kind==='carrier'?0.5:0)-0.4;
   // Tanks park on the quarterdeck, abaft the runway threshold — the one stretch of deck the air
   // wing never uses. A tank anywhere forward of it sits on the strip, the apron or the helipad,
@@ -6275,9 +6299,12 @@ function damageFoot(dmg,from){
   updateHUD();
 }
 function playerSunk(){
-  if(phase!=='play') return;
+  if(phase!=='play'||playerShipLost) return;   // a wreck keeps burning: without this it sank again on every frame
   rivalSpeak('gloat');
   shipsLostThisWar++;   // a hull went down either way — this used to be counted only when the captain happened to be ashore, so going down ON THE BRIDGE (the usual way) still earned the "no ship lost" star
+  // A drone is flown from the bridge: when the ship goes, so does its pilot. Counted as "away",
+  // they came back to a deck that was no longer there.
+  if(piloting&&piloting.plane.def.uav) returnFromUAV(true,'UAV link ended');
   const survivedAway=(onFoot||drivingTank||piloting)&&!landCampaignMode;
   if(survivedAway){
     playerShipLost=true; driving=false; manning=null;
@@ -6560,6 +6587,13 @@ function buildGroundPlayerTank(worldPos,type,isl){
     spg:T.spg, splash:T.splash||6, shellSpd:T.shellSpd||130,
     hp:T.hp, maxhp:T.hp, sloped:!!T.sloped, parts:initTankParts(), fire:0, cook:0 });
 }
+// A new hull has an empty deck, but the tanks you left on the beach are still yours. The list used
+// to be emptied outright, which left them standing there with nobody able to climb in.
+function keepTanksAshore(){
+  for(let i=playerTanks.length-1;i>=0;i--){ const tk=playerTanks[i]; if(tk.onDeck||tk.hp<=0||!tk.group) playerTanks.splice(i,1); }
+}
+// A plane rolling out by itself hangs in the scene, not on the ship, so the ship does not take it along.
+function sweepTaxiingPlanes(){ for(const pa of planes) if(pa.aiTaxi&&pa.group){ destroyObject3D(pa.group); pa.group=null; } }
 function nearestDeckTank(){ let b=null,bd=7; playerTanks.forEach(tk=>{ if(!tk.onDeck)return;
   const d=Math.hypot(walkPos.x-tk.group.position.x, walkPos.z-tk.group.position.z); if(d<bd){bd=d;b=tk;} }); return b; }
 // How close you must stand to crew a tank. The old figure was a flat 8 measured from the tank's
@@ -6583,6 +6617,7 @@ function mountTank(tk){ drivingTank=tk; onFoot=false; warRecord('drove');
   startTankTutorial(); }
 function dismountTank(){ const tk=drivingTank; drivingTank=null;
   if(tk.onDeck){ walkPos.set(tk.group.position.x, deckEyeY(), tk.group.position.z+3); onFoot=false; }
+  else if(!tk.island){ onFoot=true; footLand=null; footPos.set(tk.pos.x+4, 0.45+EYE, tk.pos.z); }   // afloat: there is no ground to step onto, so you swim
   else { onFoot=true; footLand=tk.island; footPos.set(tk.pos.x+4, tk.island.pos.y, tk.pos.z); footPos.y=groundHeightAt(footPos,tk.island)+EYE; }
   flashPrompt(T('Out of the tank.','已下车。')); updateMode(); }
 // ---------- AMPHIBIOUS: land a deck tank onto an island (or re-embark) ----------
@@ -6669,7 +6704,7 @@ function hurtPlayerTank(tk,dmg,fromPos,top){
   const eff=pDmg(dmg*mult); tk.hp-=eff;
   if(Math.random()<Math.min(0.95,eff/22)) damageTankPart(tk,facing,top);   // blast/penetration cripples a component
   if(tk.hp<=0){ destroyPlayerTank(tk,'Tank knocked out ['+facing+']!'); return; }
-  flashPrompt(T('Tank hit [','坦克中弹 [')+facing+'] '+Math.max(0,Math.ceil(tk.hp/tk.maxhp*100))+'%'+tankPartSummary(tk));
+  flashPrompt(trText('Tank hit ['+facing+'] '+Math.max(0,Math.ceil(tk.hp/tk.maxhp*100))+'%'+tankPartSummary(tk)));
 }
 function destroyPlayerTank(tk,msg){
   if(!tk||tk.destroyed)return;tk.destroyed=true;
@@ -7187,6 +7222,8 @@ function clearBattle(){
   if(friendlyHarbor) destroyObject3D(friendlyHarbor.group);
   if(enemyHarbor)    destroyObject3D(enemyHarbor.group);
   friendlyHarbor=null; enemyHarbor=null;
+  for(const tk of playerTanks) if(!tk.onDeck&&tk.group) destroyObject3D(tk.group);   // the ones on deck go with the ship
+  playerTanks.length=0; sweepTaxiingPlanes();
   // in-flight ordnance and effects, through their own removers so the FX budget counters
   // (_columnPuffs) comes back to zero with them
   for(let i=shells.length-1;i>=0;i--)  removeShellAt(i);
@@ -7481,7 +7518,7 @@ function updateAlly(a,dt){
     let dH=a.heading-(a._ph!=null?a._ph:a.heading); a._ph=a.heading; while(dH>Math.PI)dH-=6.283; while(dH<-Math.PI)dH+=6.283;
     a._heel=(a._heel||0)+((Math.max(-0.3,Math.min(0.3,dH/Math.max(dt,0.008)*0.1))-(a._heel||0)))*Math.min(1,dt*3);
     a.build.group.position.set(a.pos.x, Math.sin(t2*0.8+a.pos.x)*0.3*(0.6+sea*0.6), a.pos.z);
-    a.build.group.rotation.set(Math.sin(t2*0.7+a.pos.x)*0.018*sea, a.heading, Math.sin(t2*1.1+a.pos.z)*0.02*sea + a._heel); setShipWake(a.build,sp); }
+    a.build.group.rotation.set(Math.sin(t2*0.7+a.pos.x)*0.018*sea, a.heading, Math.sin(t2*1.1+a.pos.z)*0.02*sea + a._heel); }
   // fire the whole loadout at whatever targets present themselves
   a.fireT-=dt; if(a.fireT<=0){ a.fireT=(2.8+Math.random()*2.4)*(1+0.4*(a.crit?a.crit.guns:0)); a.proxy?proxyShipFire(a):aiShipFire(a); }
 }
@@ -7605,7 +7642,7 @@ function buildShopUI(){
     { key:'guns',    label:T('🔫 Guns','🔫 火炮') },
     { key:'planes',  label:T('✈️ Aircraft','✈️ 飞机') },
     { key:'tanks',   label:T('🛞 Tanks','🛞 坦克') },
-    { key:'arms',    label:T('🔫 Small Arms','🔦 枪械') },
+    { key:'arms',    label:T('🔫 Small Arms','🔫 枪械') },
     { key:'defense', label:T('🏗️ Defenses','🏗️ 防御') },
   ];
   const bar=document.createElement('div'); bar.id='shopTabs'; list.appendChild(bar);
@@ -7882,7 +7919,7 @@ function deleteTurret(){   // X next to a deck gun scraps it for a half refund
   destroyObject3D(pl.group);
   const i=placed.indexOf(pl); if(i>=0) placed.splice(i,1);
   const refund=pl.free?0:Math.round(priceOf(pl.def.cost)*0.5); money+=refund;   // free starter guns refund nothing
-  refreshShop(); updateHUD(); sfxClick(); flashPrompt(T('Scrapped ','已拆掉 ')+pl.def.name+' (+$'+refund+')'); updateMode();
+  refreshShop(); updateHUD(); sfxClick(); flashPrompt(trText('Scrapped '+pl.def.name+' (+$'+refund+')')); updateMode();
 }
 function nearestHelm(){ return (player.helm && flatDL(player.helm)<4.5) ? player.helm : null; }
 function freeMountLocal(w){   // first hull mount not already crowded by an installed gun
@@ -7937,7 +7974,7 @@ function tryPlace(){
   // The armory already hides these on a hull without cells, but a selection survives a ship swap
   // mid-war — so the install itself has to refuse, or the gate is one screen deep.
   if(w.vlsOnly&&!vlsHull()){ flashPrompt(T(trName(w.name)+' needs vertical launch cells — only the Missile Cruiser has them',trName(w.name)+'要装在垂直发射单元里——只有导弹巡洋舰有'),'bad'); return; }
-  if(placed.length>=player.def.mounts){ flashPrompt(T('Gun limit reached — this hull mounts only ','炮位已满——这条船最多只能装 ')+player.def.mounts+' guns','bad'); return; }
+  if(placed.length>=player.def.mounts){ flashPrompt(trText('Gun limit reached — this hull mounts only '+player.def.mounts+' guns'),'bad'); return; }
   if(money<cost){ flashPrompt(T('Not enough funds','钱不够'),'bad'); return; }
   if(fromShop) toggleShop();   // checks passed — get the panel out of the way and mount it
   let px,pz,mountPos=null;
@@ -8213,7 +8250,8 @@ function takeCommandOf(a){
   player=a; player.shipId=player.shipId||null; player.throttle=0; player.speed=0;
   player.crit=player.crit||critOf(player);
   playerShipLost=false; player._convertedToAlly=false;
-  placed.length=0; planes.length=0; planeSpots.length=0; playerTanks.length=0; tankSpots.length=0; crew.length=0;
+  sweepTaxiingPlanes();
+  placed.length=0; planes.length=0; planeSpots.length=0; keepTanksAshore(); tankSpots.length=0; crew.length=0;
   deckPlan=null;
   manning=null; piloting=null; drivingTank=null; boarding=null;
   onFoot=false; driving=false; footLand=null;
@@ -8246,7 +8284,8 @@ function tryDispatchPlane(){   // pressing A next to a parked plane sends a bot 
 }
 function toggleMan(){
   if(phase!=='play'||panelOpen()) return;   // no state changes while a panel has the screen
-  if(drivingTank){ const prize=boardableEnemyShip(); if(prize){ startBoarding(prize); return; } dismountTank(); return; }
+  // Alongside a silenced ship you climb out and over her rail: the fight for her deck is on foot.
+  if(drivingTank){ const prize=boardableEnemyShip(); dismountTank(); if(prize&&onFoot) startBoarding(prize); return; }
   if(onFoot){ const prize=boardableEnemyShip();if(prize){startBoarding(prize);return;}
     const friend=boardableFriendlyShip(); if(friend){ takeCommandOf(friend); return; }
     const ftk=nearestFieldTank(); if(ftk){ mountTank(ftk); return; }
@@ -8258,10 +8297,12 @@ function toggleMan(){
       ? T('Nothing to crew here — press Tab to buy a tank and it drops beside you.',
           '这儿没有你能上的车——按 Tab 买一辆坦克，它会空投到你旁边。')
       : T('Press G to re-board your ship.','按 G 回到船上。')); return; }
-  if(piloting){ const prize=boardableEnemyShip(); if(prize){ startBoarding(prize); return; }
-    if(piloting.plane.def.uav){returnFromUAV(false,'UAV recovered');return;} if(playerShipLost&&piloting.phase==='fly'){ flashPrompt(T('No deck left to land on — press P to parachute, then reach harbor.','没有甲板可降落了——按 P 跳伞，然后回海港。')); return; }
-    if(piloting.phase==='fly'){ const site=foreignLandingSite();
+  if(piloting){
+    if(piloting.plane.def.uav){returnFromUAV(false,'UAV recovered');return;}
+    if(piloting.phase==='fly'){ const prize=boardableEnemyShip();
+      const site=prize?{ref:prize,kind:'prize',y:(prize.def.deckY||4)+1.2}:foreignLandingSite();
       if(site && setDownAt(site)) return;                 // another deck, or an airstrip ashore
+      if(playerShipLost){ flashPrompt(T('No deck left to land on — press P to parachute, then reach harbor.','没有甲板可降落了——按 P 跳伞，然后回海港。')); return; }
       startLanding(); }
     else if(piloting.phase==='landing'){ piloting.phase='fly'; flashPrompt(T('Landing aborted — climb away.','降落中止——拉起来。')); updateMode(); } return; }
   if(driving){ stopDrive(); return; }
@@ -8742,7 +8783,7 @@ function repairCompartments(s,dt){
 function cycleDamageControl(){
   if(phase!=='play'||onFoot||piloting||drivingTank)return;const order=['bow','mid','stern'];
   compartmentsOf(player);player.dcPriority=order[(order.indexOf(player.dcPriority)+1)%order.length];
-  flashPrompt(T('🔧 DAMAGE CONTROL PRIORITY: ','🔧 损管优先级：')+player.dcPriority.toUpperCase());
+  flashPrompt(trText('🔧 DAMAGE CONTROL PRIORITY: '+player.dcPriority.toUpperCase()));
 }
 function critOf(s){ return s.crit || (s.crit={engine:0,guns:0,radar:0,deck:0,fire:0,flood:0,dcT:0,fireBurn:0,floodT:0}); }
 // difficulty mercy: easy caps the PLAYER ship's simultaneous fires (sim #43 showed
@@ -8766,7 +8807,12 @@ function reviveTurret(s){ if(s!==player) return; const ko=placed.find(p=>p.ko); 
 function critHurt(s,d){ // DoT from fire/flood — straight HP loss, never re-rolls a crit
   if(s===player){ player.hp-=pDmg(d); if(player.hp<=0){ player.hp=0; playerSunk(); } updateHUD(); return; }
   s.hp-=d; if(s.hp<=0 && s.sinkT===0){ s.hp=0; s.sinkT=0.001;
-    if(s.team===1){ const _p=playerCredited(s)?350:90; sunk++; warRecord('sunk'); money+=_p; bountyFly(_p,s.pos.clone(),false);
+    // The same purse as a ship finished by a shell: burning a Leviathan down used to pay $350.
+    if(s.team===1){ const bounty=s.def.boss?30000:s.def.hp>400?700:s.def.hp>250?500:350;
+      const _p=playerCredited(s)?bounty:Math.round(bounty*0.25); sunk++; warRecord('sunk'); money+=_p; bountyFly(_p,s.pos.clone(),!!s.def.boss);
+      if(!s.proxy) spawnSalvage(s.pos.clone());
+      if(s.def.boss) flashPrompt(T('⚓ ENEMY LEVIATHAN DESTROYED — $30,000 BOUNTY','⚓ 敌方利维坦已击沉——赏金 $30,000'));
+      nemesisBeaten(s);
       if(gameSettings.cameraShake) cameraShake=Math.min(1.35,Math.max(cameraShake,0.3));   // burned down / flooded out still reads as a kill
       updateHUD(); refreshShop(); } else if(!s.proxy) explodeAt(s.pos.clone().setY(3),1,0,8,null); }
 }
@@ -9003,8 +9049,8 @@ function calledShot(s,dmg,hitPos,friendly){
   else if(key==='stern'){ c.engine=Math.min(2,c.engine+1); msg='⚙ stern hit — engines crippled'; }
   else if(key==='mid'){ if(Math.random()<0.5){ c.guns=Math.min(2,c.guns+1); koTurret(s); msg='🔫 turret knocked out'; } else { c.fire=Math.min(shipFireCap(s,4),c.fire+1); msg='🔥 magazine fire'; } }
   else { c.flood=Math.min(3,c.flood+1); msg='💥 bow holed — taking water'; }
-  if(s===player) critMsg(s,'⚠ '+msg);
-  else if(friendly && t2-_csMsgT>1.4){ _csMsgT=t2; flashPrompt(T('🎯 Called shot — ','🎯 指定打击——')+msg); }
+  if(s===player) critMsg(s,msg);
+  else if(friendly && t2-_csMsgT>1.4){ _csMsgT=t2; flashPrompt(trText('🎯 Called shot — '+msg)); }
 }
 function damageTarget(t,dmg,owner,hitPos){
   if(t===player){ const pd=pDmg(dmg); player.hp-=pd; damageCompartment(player,pd,hitPos); applyCrit(player,pd); calledShot(player,pd,hitPos,false); if(player.hp<=0){ player.hp=0; playerSunk(); } updateHUD(); return; }
@@ -9026,9 +9072,14 @@ function damageTarget(t,dmg,owner,hitPos){
     const _paid=(byPlayer||playerCredited(t))?bounty:Math.round(bounty*0.25);
     sunk++;warRecord('sunk');money+=_paid;if(t.def.boss){warRecord('bosses');sessBosses++;flashPrompt(T('⚓ ENEMY LEVIATHAN DESTROYED — $30,000 BOUNTY','⚓ 敌方利维坦已击沉——赏金 $30,000'));
       if(t.team===1){ rivalAdvance('angry'); rivalSpeak(career.rivalPhase); } }
-    if(t.nemesis){ const n=t.nemesis; if(!t.def.boss){ money+=n.bounty||1500; flashPrompt(T('☠ '+n.name.toUpperCase()+' DEFEATED — $'+(n.bounty||1500)+' BOUNTY','☠ '+trName(n.name)+' 被击败——赏金 $'+(n.bounty||1500))); }
-      else flashPrompt(T('☠ '+n.name.toUpperCase()+' DEFEATED','☠ '+trName(n.name)+' 被击败')); if(typeof comms==='function') comms(n.name.toUpperCase(),n.defeat,'#ffd060'); }
+    nemesisBeaten(t);
     updateHUD();refreshShop(); }
+}
+function nemesisBeaten(t){
+  const n=t.nemesis; if(!n) return;
+  if(!t.def.boss){ money+=n.bounty||1500; flashPrompt(T('☠ '+n.name.toUpperCase()+' DEFEATED — $'+(n.bounty||1500)+' BOUNTY','☠ '+trName(n.name)+' 被击败——赏金 $'+(n.bounty||1500))); }
+  else flashPrompt(T('☠ '+n.name.toUpperCase()+' DEFEATED','☠ '+trName(n.name)+' 被击败'));
+  if(typeof comms==='function') comms(n.name.toUpperCase(),n.defeat,'#ffd060');
 }
 function strategicBlastFx(pos,rad){
   boom(pos,Math.min(30,3+rad*.15));
@@ -9093,7 +9144,7 @@ function update(dt,t){
   if(player.def.kind==='sub') updateSub(dt);
   player.vel=new THREE.Vector3(Math.sin(player.heading)*(player.speed||0),0,Math.cos(player.heading)*(player.speed||0));
   if(piloting && piloting.phase==='fly'){ const ph=piloting.heading||0, ps=piloting.speed||0; piloting.vel=new THREE.Vector3(Math.sin(ph)*ps,0,Math.cos(ph)*ps); }
-  sfxEngine();
+  sfxEngine(dt);
   // --- apply ship world transform: heels into turns + pitches/rolls/heaves with the sea ---
   { const sea=(typeof weather==='object'&&weather.sea)?weather.sea:1;
     let dH=player.heading-(player._ph!=null?player._ph:player.heading); player._ph=player.heading;
@@ -9110,7 +9161,7 @@ function update(dt,t){
     if(!landCampaignMode){
       player.build.group.position.set(player.pos.x, heave-(player.diveY||0), player.pos.z);
       player.build.group.rotation.set(pitch, player.heading, roll); } }
-  setShipWake(player.build,player.speed||0);
+
   if(player.helmMark) player.helmMark.material.emissiveIntensity=0.5+Math.abs(Math.sin(t*3))*0.5;
   // keep the sun's shadow box centered on the player across the big map
   { const elv=Math.max(0.12,(-0.12+1.05*(weather.day!=null?weather.day:1))*0.9);   // light follows the sun's arc across the day
@@ -9191,7 +9242,7 @@ function update(dt,t){
   updateClaude(dt);
   updateComms(dt);
   _distressT-=dt; if(_distressT<=0){ _distressT=4; checkDistress(); }
-  updateCamera();
+  updateCamera(dt);
   updateDamageNumbers(dt);
   updateHitFlashes(dt);
   if(_introStage>=0){ _introStageT-=dt;
@@ -9460,7 +9511,7 @@ function updateEnemy(e,dt){
   // captains who break under fire turn tail and run from the fight
   if(!patient && (doc==='coward'&&e.hp<e.maxhp*0.35 || doc==='skirmisher'&&e.hp<e.maxhp*0.16)){
     desired=bearing+Math.PI; fleeing=true;                 // flat-out away from the nearest threat
-    if(!e._fledMsg){ e._fledMsg=1; if(doc==='coward'&&typeof comms==='function'&&enemyDetected(e)) comms(T('DOMINION','统治联邦'),T('Taking heavy fire — falling back!','火力太猛——撤退！'),'#ff9a6a'); }
+    if(!e._fledMsg){ e._fledMsg=1; if(doc==='coward'&&typeof comms==='function'&&enemyDetected(e)) comms(T('DOMINION','多米宁'),T('Taking heavy fire — falling back!','火力太猛——撤退！'),'#ff9a6a'); }
   }
   else if(dP>stand+45) desired=bearing;                  // too far → close in
   else if(dP<stand-45) desired=bearing+Math.PI;          // too close → back off (no ramming)
@@ -9486,7 +9537,7 @@ function updateEnemy(e,dt){
     let dH=e.heading-(e._ph!=null?e._ph:e.heading); e._ph=e.heading; while(dH>Math.PI)dH-=6.283; while(dH<-Math.PI)dH+=6.283;
     e._heel=(e._heel||0)+((Math.max(-0.3,Math.min(0.3,dH/Math.max(dt,0.008)*0.1))-(e._heel||0)))*Math.min(1,dt*3);
     e.build.group.position.set(e.pos.x, Math.sin(t2*0.8+e.pos.x)*0.3*(0.6+sea*0.6), e.pos.z);
-    e.build.group.rotation.set(Math.sin(t2*0.7+e.pos.x)*0.018*sea, e.heading, Math.sin(t2*1.1+e.pos.z)*0.02*sea + e._heel); setShipWake(e.build,sp); }
+    e.build.group.rotation.set(Math.sin(t2*0.7+e.pos.x)*0.018*sea, e.heading, Math.sin(t2*1.1+e.pos.z)*0.02*sea + e._heel); }
   // fire the whole loadout at any blue target in reach (damaged guns reload slower)
   // Guns you have shot off do not come back: a ship reloads more slowly as she loses batteries,
   // and one with none left is silent. Without this, "destroy her defences" was cosmetic.
@@ -10398,7 +10449,7 @@ function damageHarbor(h,dmg){
 // =====================================================================
 //  CAMERA / HUD
 // =====================================================================
-function updateCamera(){
+function updateCamera(dt=1/60){
   if(photoMode){
     const yaw=camYaw.v, pitch=camPitch.v;
     const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
@@ -10416,7 +10467,7 @@ function updateCamera(){
     } else {
       const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
       const want=wp.clone().add(dir.clone().multiplyScalar(-9)).add(new THREE.Vector3(0,5,0));
-      camera.position.lerp(want,0.4);
+      camera.position.lerp(want,pull(0.4,dt));
       camera.lookAt(wp.clone().setY(wp.y+1.5).add(aim.multiplyScalar(30)));
     }
   } else if(piloting){
@@ -10427,7 +10478,7 @@ function updateCamera(){
       camera.position.copy(eye);camera.lookAt(eye.clone().add(dir.multiplyScalar(90)));
     } else if(def.uav){ // chase camera when T switches out of the live feed
       const want=P.pos.clone().addScaledVector(dir,-8).add(new THREE.Vector3(0,3.2,0));
-      camera.position.lerp(want,.35);camera.lookAt(P.pos.clone().addScaledVector(dir,24));
+      camera.position.lerp(want,pull(.35,dt));camera.lookAt(P.pos.clone().addScaledVector(dir,24));
     } else if(fpv){ // seated in the actual cockpit (uses the airframe's own transform so you don't clip the fuselage)
       const heavy=def.shape==='heavyprop'||def.shape==='heavyjet';
       const off=def.heli?new THREE.Vector3(0,def.flyingFortress ? .55 : .35,def.flyingFortress?2.0:1.2):
@@ -10436,7 +10487,7 @@ function updateCamera(){
       camera.position.copy(eye); camera.lookAt(eye.clone().add(dir.multiplyScalar(60)));   // horizon stays level (no roll)
     } else {
       const want=P.pos.clone().add(dir.clone().multiplyScalar(-13)).add(new THREE.Vector3(0,4,0));
-      camera.position.lerp(want, 0.35);
+      camera.position.lerp(want,pull(0.35,dt));
       camera.lookAt(P.pos.clone().add(dir.multiplyScalar(30)));
     }
   } else if(manning){
@@ -10456,7 +10507,7 @@ function updateCamera(){
     if(fpv){ // pulled back to an external chase of your ship for navigation
       const yaw=camYaw.v, back=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(-(player.build.halfLen+16));
       const want=player.pos.clone().add(back).add(new THREE.Vector3(0,player.build.halfLen*0.55+9,0));
-      camera.position.lerp(want,0.18);
+      camera.position.lerp(want,pull(0.18,dt));
       camera.lookAt(player.pos.clone().setY(player.def.deckY+2));
     } else { // bridge view (default)
       const eye=player.build.group.localToWorld(player.helmEye.clone());
@@ -11365,7 +11416,7 @@ function lbShowEnrolledNotice(){
     'border-radius:10px;background:rgba(255,255,255,0.03);font-size:12px;line-height:1.7;color:#9fc6e8;text-align:center';
   // 两种身份两种措辞。登录的人看到的是自己起的账号名，「不是真名」那句对他不成立，
   // 说了反而像在解释一个他根本没见过的名字。
-  const nm='<b style="color:#cfe0ee">'+lbBoardName()+'</b>';
+  const nm='<b style="color:#cfe0ee">'+esc(lbBoardName())+'</b>';
   // 声明单独包一个 span：上传失败要收回的是这句话，不是整个盒子——
   // 连「不想上榜？」那个开关一起重写掉，等于顺手把玩家唯一的退出入口也删了。
   box.innerHTML=
@@ -11577,7 +11628,7 @@ function lbRenderFootIdentity(){
   // apply. Signed out: mention the account once, as an extra rather than a requirement —
   // every board in this game already works without one.
   if(LB.sushi.user){
-    foot.innerHTML='<div>'+T('You sail as <b style="color:#cfe0ee">⚓ '+LB.sushi.user.displayName+'</b> — a Sushi Game Lab account, so this name follows you to any device, and your campaign scores also reach the site-wide board.',
+    foot.innerHTML='<div>'+T('You sail as <b style="color:#cfe0ee">⚓ '+esc(LB.sushi.user.displayName)+'</b> — a Sushi Game Lab account, so this name follows you to any device, and your campaign scores also reach the site-wide board.',
         '你的名字：<b style="color:#cfe0ee">⚓ '+LB.sushi.user.displayName+'</b>——寿司游戏实验室账号，换设备也还是你，战役成绩还会进全站榜。')+'</div>'+
       '<div style="margin-top:9px;color:#55697d">'+
         T('Stored: your account id and battle results. Your login name is never shown on any board.',
@@ -11661,8 +11712,8 @@ async function lbRender(){
       // is rendered from the wordlist in the player's own language. Neither is "better" —
       // the anchor just marks which names carry across devices.
       '<span style="flex:1;color:'+(me?'#ffd060':'#cfe0ee')+';font-size:12px">'+
-        (r.name ? ('<span title="'+trText('Sushi ID account')+'">⚓ </span>'+r.name)
-                : (callsignText(r.a,r.b,isZh())+'<span style="color:#55697d"> #'+r.tag+'</span>'))+'</span>'+
+        (r.name ? ('<span title="'+trText('Sushi ID account')+'">⚓ </span>'+esc(r.name))
+                : (callsignText(r.a,r.b,isZh())+'<span style="color:#55697d"> #'+esc(r.tag)+'</span>'))+'</span>'+
       '<span style="color:#9fc6e8;font-size:12px;min-width:52px;text-align:right">'+val+'</span>'+
       '<span style="color:#6b7d92;font-size:10px;min-width:96px;text-align:right">'+extra+'</span>'+
     '</div>';
@@ -11842,7 +11893,9 @@ const _tankId=tk=>Object.keys(TANKS).find(k=>TANKS[k].name===tk.name)||null;
 function warSavable(){
   if(phase!=='play'||!player||!friendlyHarbor||!enemyHarbor) return false;
   if(currentSandboxIdx>=0||MP.active||MP.everJoined||quickMode) return false;   // sandbox, multiplayer & quick battles aren't resumable saves (everJoined survives a disconnect)
-  return landCampaignMode ? true : (!playerShipLost&&!onFoot&&!piloting&&!drivingTank);   // only snapshot stable aboard-ship states
+  // Ashore, in a tank or in the air counts too, as long as the ship floats: the menu says "save and
+  // quit" there, and it used to save nothing. You come back at the helm; the plane is on its spot.
+  return landCampaignMode || !playerShipLost;
 }
 function saveWar(){ if(!warSavable()) return;
   try{
@@ -11855,9 +11908,9 @@ function saveWar(){ if(!warSavable()) return;
         tt:u.tank?_idOf(TANKS,u.tank):null, isl:islands.indexOf(u.island), am:u.ammoLeft==null?null:u.ammoLeft})),
       shipId:_idOf(SHIPS,player.def)||'destroyer', hp:player.hp, px:player.pos.x, pz:player.pos.z, hd:player.heading,
       guns:placed.map(p=>({id:_idOf(WEAPONS,p.def),x:p.group.position.x,y:p.group.position.y,z:p.group.position.z,free:!!p.free,ko:!!p.ko})).filter(g=>g.id),
-      planes:planes.filter(p=>p.parked).map(p=>({id:_idOf(PLANES,p.def),sp:planeSpots.indexOf(p.spot),b:p.bombsLeft,ga:p.gunAmmo})).filter(p=>p.id&&p.sp>=0),
-      tanks:playerTanks.filter(tk=>tk.onDeck&&tk.hp>0).map(tk=>({tt:_tankId(tk),hp:tk.hp})).filter(t=>t.tt),
-      gtanks:playerTanks.filter(tk=>!tk.onDeck&&tk.hp>0).map(tk=>{ const p=tk.pos||tk.group.position;
+      planes:planes.filter(p=>p.parked||p.aiTaxi||(piloting&&piloting.plane===p)).map(p=>({id:_idOf(PLANES,p.def),sp:planeSpots.indexOf(p.spot),b:p.bombsLeft,ga:p.gunAmmo})).filter(p=>p.id&&p.sp>=0),
+      tanks:playerTanks.filter(tk=>(tk.onDeck||!tk.island)&&tk.hp>0).map(tk=>({tt:_tankId(tk),hp:tk.hp})).filter(t=>t.tt),
+      gtanks:playerTanks.filter(tk=>!tk.onDeck&&tk.island&&tk.hp>0).map(tk=>{ const p=tk.pos||tk.group.position;
         return {tt:_tankId(tk),x:p.x,z:p.z,hp:tk.hp,hd:tk.heading||0}; }).filter(t=>t.tt),
       owned:[...ownedGuns], eq:equippedGun,
       fbu:friendlyBossUsed, ebu:enemyBossUsed,
@@ -11873,13 +11926,19 @@ function validWarSave(s){
   if(typeof s.mapIdx!=='number'||s.mapIdx<0||s.mapIdx>=CAMPAIGN.length) return false;
   if(typeof s.money!=='number'||!isFinite(s.money)) return false;
   if(!Array.isArray(s.islands)||!Array.isArray(s.units)) return false;
-  if(s.islands.some(i=>typeof i.x!=='number'||typeof i.z!=='number'||typeof i.r!=='number')) return false;
+
   // The captain's own hull is not optional. resumeWar reads px/pz/hp straight into player.pos and
   // player.hp, and the escort fleets spawn RELATIVE to that — so a save missing one of them does
   // not degrade, it NaNs the entire world and throws on the first frame (positional audio is where
   // it surfaced: a NaN gain sails past every `g0<=0.02` guard into setValueAtTime). This function
   // promises "never crash on it", so it has to check the fields the resume actually dereferences.
-  if(!isFinite(s.px)||!isFinite(s.pz)||!isFinite(s.hp)) return false;
+  const num=v=>typeof v==='number'&&isFinite(v);
+  if(!num(s.px)||!num(s.pz)||!num(s.hp)) return false;
+  // Both harbours are read the same way, and so is every soldier and every deck gun.
+  if([s.fh,s.eh].some(h=>!h||!num(h.x)||!num(h.z)||!num(h.hp)||!num(h.maxhp)||h.hp<=0)) return false;
+  if(s.islands.some(i=>!i||!num(i.x)||!num(i.z)||!num(i.r))) return false;
+  if(s.units.some(u=>!u||!num(u.x)||!num(u.y)||!num(u.z))) return false;
+  for(const k of ['guns','planes','tanks','gtanks','owned']) if(s[k]!=null&&!Array.isArray(s[k])) return false;
   return true;
 }
 function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); return validWarSave(s)?s:null; }catch(e){ return null; } }
@@ -11963,7 +12022,14 @@ function resumeWar(){
   flashPrompt(T('▶ War resumed — welcome back, Captain!','▶ 战局已恢复——欢迎回来，舰长！'));
 }
 addEventListener('beforeunload',()=>saveWar());
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveWar(); });
+// The picture stops by itself when the page is hidden; the engine, the sea and the music did not.
+let _audioHeld=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) saveWar();
+  const a=SFX.ctx; if(!a) return;
+  if(document.hidden){ if(a.state==='running'){ _audioHeld=true; a.suspend(); } }
+  else if(_audioHeld){ _audioHeld=false; a.resume(); }
+});
 
 // Primary-pointer detection. The touch CONTROLS live in initMobileControls() (#touchControls);
 // this flag only decides whether on-screen prompts name buttons or keyboard keys — see
@@ -12380,7 +12446,7 @@ function loop(){
     if(!gamePaused()){ t2+=dt; update(dt,t2); updateHUD();
       if(shopOpen) armoryT+=dt;                                          // the armory no longer stops the clock, so bank the time and take it off the star par
       _saveT+=dt; if(_saveT>=30){ _saveT=0; saveWar(); } }               // autosave the war twice a minute
-    else { sfxEngine(); updatePrompt(dt); updateCamera(); updateHUD(); }   // audio ramps down; prompts/HUD/camera stay correct in menus
+    else { sfxEngine(dt); updatePrompt(dt); updateCamera(dt); updateHUD(); }   // audio ramps down; prompts/HUD/camera stay correct in menus
     updateMountPreview();                   // shop stays open while this runs, so the ghost/ring must update even while paused
     updateBanners(dt);
     updateTutorial(dt);                     // tutorial keeps ticking so menu steps can complete while paused

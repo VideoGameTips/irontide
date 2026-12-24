@@ -288,7 +288,7 @@ function updatePilot(dt){
     else P.speed += (vApp-P.speed)*Math.min(1,dt*1.2);
     P.pos.add(new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(P.speed*dt));
     P.pos.y-=26*dt;
-    P.roll=THREE.MathUtils.lerp(P.roll,0,0.1);
+    P.roll=THREE.MathUtils.lerp(P.roll,0,pull(0.1,dt));
     pa.group.position.copy(P.pos); pa.group.quaternion.setFromEuler(new THREE.Euler(0.1,yaw,P.roll,'YXZ'));setAircraftControlSurfaces(pa.group,P.roll,-.1);spinProp(pa,dt);
     const local=player.build.group.worldToLocal(P.pos.clone());
     const overShip = overDeck(local);
@@ -372,8 +372,8 @@ function updatePilot(dt){
     if(P.engineOn){ P.pos.y += Math.sin(pitch)*(def.climb||18)*rH*heH*dt;            // rotor/engine damage = less lift
       if(pr.rotor>=1||pr.engL>=1) P.pos.y -= (pr.rotor+(pr.engL>=0?pr.engL:0))*1.6*dt; }   // sag from reduced lift
     else P.pos.y -= 17*dt;                                          // dead engine — autorotation descent
-    const yawRate=yaw-P.lastYaw; P.lastYaw=yaw;
-    P.roll=THREE.MathUtils.lerp(P.roll, Math.max(-0.6,Math.min(0.6,yawRate*18)), 0.12);
+    const yawRate=(yaw-P.lastYaw)/(Math.max(dt,0.001)*60); P.lastYaw=yaw;   // per sixtieth of a second, on any screen
+    P.roll=THREE.MathUtils.lerp(P.roll, Math.max(-0.6,Math.min(0.6,yawRate*18)), pull(0.12,dt));
     const lean=Math.max(-0.3,Math.min(0.3, P.speed/def.maxSpeed*0.3));
     pa.group.position.copy(P.pos);
     pa.group.quaternion.setFromEuler(new THREE.Euler(lean, yaw, P.roll, 'YXZ'));
@@ -381,7 +381,7 @@ function updatePilot(dt){
     if(playerKamikaze(P)) return;
     if(planeTerrainCollision(P))return;
     if(P.pos.y<1.5){ crashPlane('Crashed into the sea — aircraft destroyed!'); return; }
-    if(Math.hypot(P.pos.x,P.pos.z)>6200){ P.pos.x*=0.99; P.pos.z*=0.99; }
+    if(Math.hypot(P.pos.x,P.pos.z)>6200){ const back=1-pull(0.01,dt); P.pos.x*=back; P.pos.z*=back; }
     const hdir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
     if(P.gunCd>0)P.gunCd-=dt; if(P.bombCd>0)P.bombCd-=dt;
     if(mouseDownFire&&def.guns&&pr.weap<3&&P.gunCd<=0&&consumePlaneGun(pa)){P.gunCd=def.guns.cd;const muz=P.pos.clone().add(hdir.clone().multiplyScalar(2.5));
@@ -444,14 +444,14 @@ function updatePilot(dt){
     P.pos.y -= 28*dt + Math.max(0,-Math.sin(pitch))*P.speed*dt;
   }
   if(storm) P.pos.add(weatherWind((2.25*mass)*(0.45+Math.max(0,1-P.pos.y/120))*dt));
-  const yawRate=yaw-P.lastYaw; P.lastYaw=yaw;
+  const yawRate=(yaw-P.lastYaw)/(Math.max(dt,0.001)*60); P.lastYaw=yaw;   // per sixtieth of a second, on any screen
   if(advFly){
     // the bank is the pilot's, so don't overwrite it — a torn wing still throws you over though
     if(wingOff){ P.roll+=(pr.wingL>=3?-1:1)*2.4*dt; P.pos.y-=30*dt; }
   } else {
     let rollT=Math.max(-0.9,Math.min(0.9,yawRate*22)) + asym*4;                     // forced roll toward the bad side
     if(wingOff){ rollT=(pr.wingL>=3?-1:1)*1.5; P.pos.y-=30*dt; }                    // torn wing → violent roll + falling
-    P.roll=THREE.MathUtils.lerp(P.roll, rollT, 0.12*(0.5+0.5*ailerCtl));           // ailerons slow the roll response
+    P.roll=THREE.MathUtils.lerp(P.roll, rollT, pull(0.12*(0.5+0.5*ailerCtl),dt));           // ailerons slow the roll response
   }
   pa.group.position.copy(P.pos);
   pa.group.quaternion.setFromEuler(new THREE.Euler(-pitch, yaw, P.roll, 'YXZ')); // nose up when climbing
@@ -460,7 +460,7 @@ function updatePilot(dt){
   if(playerKamikaze(P)) return;
   if(planeTerrainCollision(P))return;
   if(P.pos.y<2){ crashPlane('Flew into the sea — aircraft destroyed!'); return; }
-  if(Math.hypot(P.pos.x,P.pos.z)>6200){ P.pos.x*=0.99; P.pos.z*=0.99; }
+  if(Math.hypot(P.pos.x,P.pos.z)>6200){ const back=1-pull(0.01,dt); P.pos.x*=back; P.pos.z*=back; }
   // weapons (a destroyed weapons system can't fire)
   if(P.gunCd>0)P.gunCd-=dt; if(P.bombCd>0)P.bombCd-=dt;
   if(mouseDownFire&&def.guns&&pr.weap<3&&P.gunCd<=0&&consumePlaneGun(pa)){P.gunCd=def.guns.cd;const muzzle=P.pos.clone().add(dir.clone().multiplyScalar(3));
