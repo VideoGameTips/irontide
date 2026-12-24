@@ -33,16 +33,16 @@ let itch = html.replace(
   // guard and its closing })(); — deliberately strict, so that if upstream rewrites this
   // block again the build FAILS instead of silently shipping a registering service
   // worker into a sandboxed portal iframe. (It has been rewritten once already.)
-  /\(\(\)=>\{\s*if\(!\('serviceWorker' in navigator\)[\s\S]{0,600}?\n\}\)\(\);/,
+  /\(\(\)=>\{\s*if\(!\('serviceWorker' in navigator\)[\s\S]{0,2000}?\n\}\)\(\);/,
   "/* service worker registration removed for portal builds (sandboxed iframe origin) */"
 );
 if (itch === html) { console.error('FAIL: service-worker strip did not match'); process.exit(1); }
 
 // --- hide the multiplayer entry point in the radio-log footer
-const MP_ANCHOR = "log.querySelector('#mpBtn').onclick=openMultiplayer;";
+const MP_ANCHOR = "nav.querySelector('#mpBtn').onclick=openMultiplayer;";
 if (!itch.includes(MP_ANCHOR)) { console.error('FAIL: mp anchor not found'); process.exit(1); }
 const portal = itch.replace(MP_ANCHOR,
-  "{const _mp=log.querySelector('#mpBtn'); if(_mp) _mp.style.display='none';}  /* portal build: single-player */");
+  "{const _mp=nav.querySelector('#mpBtn'); if(_mp) _mp.style.display='none';}  /* portal build: single-player */");
 
 // CrazyGames additionally forbids driving players off-platform, and an install prompt
 // makes no sense inside their iframe. So its build also loses the shareable battle
@@ -66,7 +66,7 @@ for (const [what, before, after] of [
 // away for every portal, not just this one.
 function inlineScripts(src) {
   return src.replace(/<script src="([^"]+)"><\/script>/g, (tag, rel) => {
-    if (/^https?:/.test(rel)) return tag;                       // leave any true remote alone
+    if (/^(https?:|\/)/.test(rel)) return tag;                  // a true remote, or the site's own file
     const file = path.join(REPO, rel);
     if (!fs.existsSync(file)) { console.error('FAIL: cannot inline missing ' + rel); process.exit(1); }
     const code = fs.readFileSync(file, 'utf8');
@@ -75,7 +75,7 @@ function inlineScripts(src) {
   });
 }
 for (const [label, src] of [['itch/portal', portal], ['crazygames', crazygames]]) {
-  if (/<script src="(?!https?:)/.test(inlineScripts(src))) {
+  if (/<script src="(?!https?:|\/)/.test(inlineScripts(src))) {
     console.error(`FAIL: ${label} still has a local <script src> after inlining`); process.exit(1);
   }
 }
@@ -114,10 +114,9 @@ for (const v of variants) {
 // filename. Nothing to flatten, nothing enormous to re-serialise.
 const CG_DIR = path.join(OUT, 'crazygames-upload');
 reset(CG_DIR);
-const CG_SCRIPTS = ['vendor/three.min.js', 'vendor/postprocessing/EffectComposer.js',
-  'vendor/postprocessing/RenderPass.js', 'vendor/postprocessing/CopyShader.js',
-  'vendor/postprocessing/ShaderPass.js', 'vendor/postprocessing/LuminosityHighPassShader.js',
-  'vendor/postprocessing/UnrealBloomPass.js', 'js/terrain.js'];
+// Read off the page: a list kept by hand here stopped the build the day the game was split into
+// more files. ('/sushi.js' is the site's own and only asked for there.)
+const CG_SCRIPTS = [...crazygames.matchAll(/<script src="([^"\/][^":]*\/[^"]+)"><\/script>/g)].map(m => m[1]);
 let flat = crazygames;
 for (const rel of CG_SCRIPTS) {
   const base = path.basename(rel);
@@ -126,7 +125,7 @@ for (const rel of CG_SCRIPTS) {
   if (flat === before) { console.error(`FAIL: could not flatten script src ${rel}`); process.exit(1); }
   fs.copyFileSync(path.join(REPO, rel), path.join(CG_DIR, base));
 }
-if (/<script src="[^"]*\//.test(flat)) { console.error('FAIL: a script src still has a path separator'); process.exit(1); }
+if (/<script src="[^"\/][^"]*\//.test(flat)) { console.error('FAIL: a script src still has a path separator'); process.exit(1); }
 fs.writeFileSync(path.join(CG_DIR, 'index.html'), flat);
 console.log(`crazygames-upload/  ${fs.readdirSync(CG_DIR).length} flat files — drag them all in`);
 console.log('builds done');

@@ -16,7 +16,7 @@ const path = require('node:path');
 // what is wanted here: the file is full of top-level `new THREE.…` that cannot run under node.
 // Classic scripts only — what the browser actually loads. server/server.js is left out on
 // purpose: it is dev tooling, an ES module, and new Function() cannot parse `import` at all.
-const files = ['js/terrain.js', 'sw.js'];
+const files = fs.readdirSync(path.join(__dirname, '..', 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f).concat('sw.js');
 
 test('every inline script in index.html parses', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
