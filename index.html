@@ -389,6 +389,8 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #leftCol{position:absolute;top:116px;left:22px;width:min(300px,34vw);
     display:flex;flex-direction:column;gap:9px;pointer-events:none;
     max-height:calc(100vh - 300px);overflow:hidden;}
+  #leftCol>*{min-height:0;overflow:hidden;}   /* a long radio log gives way, it does not hang out below */
+  #leftCol>#statPanel{flex:none;}
   #statPanel{text-align:left;font-size:var(--sm);color:#a9b8c8;line-height:1.6;}
   #hqrow{display:flex;gap:12px;}
   #hqrow .hq-e{color:#ff9a8a;} #hqrow .hq-f{color:#9fd0ff;}
