@@ -120,12 +120,12 @@ function dockUAV(){
 }
 function startDrive(){
   driving=true; camYaw.v=player.heading||0; camPitch.v=-0.06;   // slight downward tilt keeps the bridge roof out of the first view
-  const cv=document.getElementById('c'); if(document.pointerLockElement!==cv) try{const _pl=cv.requestPointerLock(); if(_pl&&_pl.catch)_pl.catch(()=>{});}catch(e){}
+  const cv=document.getElementById('c'); if(document.pointerLockElement!==cv&&!isTouch()) try{const _pl=cv.requestPointerLock(); if(_pl&&_pl.catch)_pl.catch(()=>{});}catch(e){}
   updateMode();
 }
 function stopDrive(){
   driving=false; player.throttle=0;
-  walkPos.copy(player.helm); walkPos.y=deckEyeY();
+  walkPos.copy(player.helm); walkPos.y=deckEyeY(); walkPos.z-=1.8;   // a step back: on the spot itself the console fills the whole screen
   updateMode();
 }
 function updatePilot(dt){

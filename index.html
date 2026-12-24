@@ -84,6 +84,12 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
        objective bar and the key list highlighted blue. Nothing here is meant to be copied. */
     -webkit-user-select:none;user-select:none;}
   input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}
+  /* The smallest letters anywhere in the game. Every small label uses it, so nothing can end up
+     at 9 or 10 px again: 13 on a computer, 14 on a phone, a little less on a phone held sideways,
+     where there is no height for more. */
+  :root{--sm:13px;}
+  @media (max-width:900px){:root{--sm:14px;}}
+  @media (max-height:520px){:root{--sm:12px;}}
   #c{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none;}
 
   /* ---- Ship select menu ---- */
@@ -109,7 +115,7 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
     background-size:280% 100%;-webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;}
   #splash .title.sweep{animation:spRise .9s cubic-bezier(.2,.8,.25,1) .25s forwards, spSweep 1.5s ease 1.0s 1;}
-  #splash .by{color:#8fb2cc;letter-spacing:.32em;font-size:clamp(11px,2.2vw,15px);text-transform:uppercase;
+  #splash .by{color:#8fb2cc;letter-spacing:.32em;font-size:clamp(14px,2.2vw,15px);text-transform:uppercase;
     opacity:0;animation:spFade .8s ease .75s forwards;}
   #splash .by b{color:#ffd884;font-weight:700;letter-spacing:.24em;}
   #splash .rule{width:min(340px,62vw);height:1px;margin:20px 0 16px;opacity:0;
@@ -119,11 +125,11 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #splash .stars span{opacity:0;transform:scale(.4);animation:spPop .45s cubic-bezier(.2,1.5,.4,1) forwards;}
   #splash .ask{color:#cddced;font-size:clamp(12px,2.6vw,16px);margin-top:12px;text-align:center;
     line-height:1.6;padding:0 22px;opacity:0;animation:spFade .8s ease 1.85s forwards;}
-  #splash .cta{margin-top:14px;padding:10px 24px;border-radius:22px;font-size:13px;letter-spacing:1.5px;
+  #splash .cta{margin-top:14px;padding:10px 24px;border-radius:22px;font-size:var(--sm);letter-spacing:1.5px;
     border:1px solid #d8a94a;background:rgba(255,209,102,.10);color:#ffd884;cursor:pointer;
     opacity:0;animation:spFade .8s ease 2.05s forwards;}
   #splash .cta:hover{background:rgba(255,209,102,.2);}
-  #splash .skip{position:absolute;bottom:26px;color:#5f7387;font-size:11px;letter-spacing:2px;
+  #splash .skip{position:absolute;bottom:26px;color:#5f7387;font-size:var(--sm);letter-spacing:2px;
     opacity:0;animation:spFade 1s ease 2.4s forwards;}
   @keyframes spFade{to{opacity:1}}
   @keyframes spRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -134,15 +140,15 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   }
   #menu h1{text-align:center;padding:26px 0 2px;font-size:34px;letter-spacing:7px;color:#9fc6e8;
     text-shadow:0 0 20px rgba(120,180,240,.4);}
-  #menu .sub{text-align:center;color:#6b7d92;margin-bottom:18px;font-size:13px;letter-spacing:1px;}
+  #menu .sub{text-align:center;color:#6b7d92;margin-bottom:18px;font-size:var(--sm);letter-spacing:1px;}
   #ships{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:0 24px 30px;}
   .ship{width:250px;background:#12202e;border:1px solid #21384e;border-radius:10px;padding:16px;cursor:pointer;transition:.15s;}
   .ship:hover{border-color:#4f9fd0;background:#16293a;box-shadow:0 0 18px rgba(80,160,220,.25);transform:translateY(-2px);}
   .ship h3{color:#cfe6fb;font-size:18px;margin-bottom:4px;}
-  .ship .cls{color:#6fa0c8;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
-  .ship p{color:#8aa0b6;font-size:12px;line-height:1.5;margin-bottom:10px;min-height:48px;}
+  .ship .cls{color:#6fa0c8;font-size:var(--sm);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+  .ship p{color:#8aa0b6;font-size:var(--sm);line-height:1.5;margin-bottom:10px;min-height:48px;}
   .ship .stats{display:flex;flex-direction:column;gap:5px;}
-  .ship .row{display:flex;justify-content:space-between;font-size:11px;color:#7e93a8;}
+  .ship .row{display:flex;justify-content:space-between;font-size:var(--sm);color:#7e93a8;}
   .ship .bar{height:6px;background:#0c1620;border-radius:3px;overflow:hidden;flex:1;margin-left:8px;align-self:center;}
   .ship .bar>i{display:block;height:100%;background:linear-gradient(90deg,#3a7fb4,#6fd0ff);}
 
@@ -160,16 +166,16 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
     border:1px solid #2a4c68;background:linear-gradient(180deg,#13283a 0%,#101c28 100%);text-align:left;}
   #mapcard.anim{animation:cardIn .28s ease-out;}
   @keyframes cardIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
-  #mapcard .no{font-size:11px;letter-spacing:2px;color:#ffd060;}
+  #mapcard .no{font-size:var(--sm);letter-spacing:2px;color:#ffd060;}
   #mapcard .nm{font-size:19px;color:#e8f4ff;margin:3px 0 5px;}
-  #mapcard .th{font-size:12px;color:#8aa0b6;line-height:1.55;}
+  #mapcard .th{font-size:var(--sm);color:#8aa0b6;line-height:1.55;}
   #mapcard .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
-  #mapcard .tag{font-size:11px;color:#9fc6e8;background:#0d1a26;border:1px solid #24405a;border-radius:20px;padding:3px 10px;}
+  #mapcard .tag{font-size:var(--sm);color:#9fc6e8;background:#0d1a26;border:1px solid #24405a;border-radius:20px;padding:3px 10px;}
   #mapcard .tag.boss{color:#ffd8a8;border-color:#6a4d2a;background:#1d1408;}
-  #mapsToggle{background:none;border:none;color:#5f8bab;font-size:12px;letter-spacing:1px;cursor:pointer;padding:6px 10px;}
+  #mapsToggle{background:none;border:none;color:#5f8bab;font-size:var(--sm);letter-spacing:1px;cursor:pointer;padding:6px 10px;}
   #mapsToggle:hover{color:#9fc6e8;}
   #moreShips{display:block;margin:2px auto 26px;background:none;border:none;color:#5f8bab;
-    font-size:13px;letter-spacing:1px;cursor:pointer;padding:8px 14px;}
+    font-size:var(--sm);letter-spacing:1px;cursor:pointer;padding:8px 14px;}
   #moreShips:hover{color:#9fc6e8;}
   @media (prefers-reduced-motion:reduce){
     #campmap .cmg.anim,#campmap .trav.anim,#mapcard.anim{animation:none;opacity:1;stroke-dashoffset:0;}
@@ -190,15 +196,15 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
     text-shadow:0 0 24px rgba(120,180,240,.4);margin-bottom:20px;}
   #firstrun .pitch{font-size:clamp(19px,3.2vw,33px);line-height:1.32;color:#eaf6ff;max-width:19em;}
   #firstrun .pitch em{font-style:normal;color:#ffd060;}
-  #firstrun .psub{margin-top:10px;font-size:13px;color:#7e93a8;letter-spacing:.5px;}
+  #firstrun .psub{margin-top:10px;font-size:var(--sm);color:#7e93a8;letter-spacing:.5px;}
   #firstrun .beats{display:flex;gap:12px;margin:26px 0 28px;flex-wrap:wrap;justify-content:center;}
   #firstrun .beat{width:200px;border:1px solid #1c3145;border-radius:12px;padding:14px 14px 13px;
     background:rgba(18,32,46,.72);text-align:center;}
   #firstrun .beat svg{width:100%;height:46px;display:block;margin-bottom:8px;overflow:visible;}
   #firstrun .beat .btx{min-width:0;}
-  #firstrun .beat .bn{font-size:10px;letter-spacing:2px;color:#ffd060;margin-bottom:4px;}
+  #firstrun .beat .bn{font-size:var(--sm);letter-spacing:2px;color:#ffd060;margin-bottom:4px;}
   #firstrun .beat .bt{font-size:15px;color:#cfe6fb;}
-  #firstrun .beat .bd{font-size:11.5px;color:#7e93a8;line-height:1.45;margin-top:4px;}
+  #firstrun .beat .bd{font-size:var(--sm);color:#7e93a8;line-height:1.45;margin-top:4px;}
   #firstrun .go{display:inline-flex;align-items:center;gap:15px;padding:17px 38px 17px 30px;
     border-radius:14px;border:1px solid #7fd0a0;cursor:pointer;text-align:left;
     background:linear-gradient(180deg,#1c5a3d,#123526);color:#d6ffea;
@@ -206,8 +212,8 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #firstrun .go:hover{background:linear-gradient(180deg,#226b48,#154130);box-shadow:0 0 46px rgba(127,208,160,.38);}
   #firstrun .go .gi{font-size:23px;color:#a6f2c3;}
   #firstrun .go .gl{display:block;font-size:23px;letter-spacing:3px;}
-  #firstrun .go .gs{display:block;font-size:12px;color:#7fcea6;margin-top:3px;letter-spacing:.6px;}
-  #firstrun .tweak{margin-top:16px;font-size:12.5px;color:#5f7a90;}
+  #firstrun .go .gs{display:block;font-size:var(--sm);color:#7fcea6;margin-top:3px;letter-spacing:.6px;}
+  #firstrun .tweak{margin-top:16px;font-size:var(--sm);color:#5f7a90;}
   #firstrun .tweak a{color:#5f8bab;cursor:pointer;border-bottom:1px dotted #3c5a72;}
   #firstrun .tweak a:hover{color:#9fc6e8;}
   @media (max-width:900px){
@@ -242,15 +248,15 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #brRight{min-height:0;overflow-y:auto;display:flex;flex-direction:column;
     padding:16px 18px 0;border-left:1px solid #21384e;background:rgba(8,16,24,.45);}
   .brh{display:flex;align-items:baseline;gap:11px;margin-bottom:11px;}
-  .brh .n{font-size:11px;letter-spacing:3px;color:#ffd060;}
+  .brh .n{font-size:var(--sm);letter-spacing:3px;color:#ffd060;}
   .brh .t{font-size:16px;letter-spacing:4px;color:#cfe6fb;white-space:nowrap;}
-  .brh .hint{min-width:0;margin-left:auto;font-size:11px;color:#5f7a90;letter-spacing:.5px;}
+  .brh .hint{min-width:0;margin-left:auto;font-size:var(--sm);color:#5f7a90;letter-spacing:.5px;}
   #brTabs{display:flex;border-bottom:1px solid #21384e;margin-bottom:12px;flex-wrap:wrap;}
   #brTabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;
-    color:#7e93a8;font:inherit;font-size:13px;letter-spacing:1px;padding:8px 15px 9px;cursor:pointer;transition:.14s;}
+    color:#7e93a8;font:inherit;font-size:var(--sm);letter-spacing:1px;padding:8px 15px 9px;cursor:pointer;transition:.14s;}
   #brTabs button:hover{color:#cfe6fb;}
   #brTabs button[aria-selected="true"]{color:#ffd060;border-bottom-color:#ffd060;}
-  #brTabs button .cnt{font-size:10.5px;color:#5f7a90;margin-left:5px;letter-spacing:0;}
+  #brTabs button .cnt{font-size:var(--sm);color:#5f7a90;margin-left:5px;letter-spacing:0;}
   #brDock{flex:none;position:sticky;bottom:0;margin-top:auto;padding:12px 0 16px;
     border-top:1px solid #21384e;background:linear-gradient(180deg,rgba(10,18,28,.6),rgba(10,18,28,.95));}
   #brGo{width:100%;display:flex;align-items:center;gap:13px;padding:13px 17px;border-radius:11px;
@@ -260,19 +266,19 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #brGo:hover{background:linear-gradient(180deg,#1f5f41,#15402e);box-shadow:0 0 32px rgba(127,208,160,.32);}
   #brGo .gi{font-size:19px;color:#a6f2c3;}
   #brGo .gl{display:block;font-size:18px;letter-spacing:4px;}
-  #brGo .gs{display:block;font-size:11px;color:#77c4a0;margin-top:2px;letter-spacing:.4px;}
+  #brGo .gs{display:block;font-size:var(--sm);color:#77c4a0;margin-top:2px;letter-spacing:.4px;}
   #menu.bridge #ships{padding:0;gap:9px;flex-direction:column;flex-wrap:nowrap;}
   #menu.bridge .ship{width:100%;padding:11px 13px;}
   /* Clamped, not deleted: "press C to dive" is the difference between a submarine and a bad
      destroyer, and the almanac is a separate trip. Two lines fit and still say it. */
   #menu.bridge .ship p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-    overflow:hidden;min-height:0;margin-bottom:8px;font-size:11.5px;line-height:1.45;}
+    overflow:hidden;min-height:0;margin-bottom:8px;font-size:var(--sm);line-height:1.45;}
   #menu.bridge .ship h3{font-size:15px;}
   #menu.bridge > h1,#menu.bridge > .sub,#menu.bridge #menuDivider{display:none;}
   #menu.bridge #mapcard{width:100%;margin-top:12px;}
   #menu.bridge #campmap svg{max-width:100%;}
   #menu.bridge #moreShips{margin:2px auto 10px;}
-  #menu.bridge #resumeBtn{width:100%;margin:8px 0 0!important;padding:9px!important;font-size:12.5px!important;}
+  #menu.bridge #resumeBtn{width:100%;margin:8px 0 0!important;padding:9px!important;font-size:var(--sm)!important;}
   /* --- the respawn picker ---------------------------------------------------------------
      Mid-battle this menu asks exactly one thing: which hull do you sail back out in. The left
      column would let you re-point currentMapIdx at another theater in the middle of a war, and
@@ -301,7 +307,7 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
       background:#0d1a26;}
     #brTop .bwm{font-size:16px;letter-spacing:4px;}
     #brTop .sp{display:none;}
-    #brTop #career{border-left:none;padding-left:0;max-width:100%;white-space:normal;font-size:11px;
+    #brTop #career{border-left:none;padding-left:0;max-width:100%;white-space:normal;font-size:var(--sm);
       flex-basis:100%;text-align:left;}
     #brTop #menuNav{white-space:normal;line-height:2.1!important;flex:1;text-align:left;}
     #brDock{position:sticky;bottom:0;padding:10px 16px 14px;margin:0 -16px;}
@@ -320,16 +326,16 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #help.on{display:flex;}
   #help .card{width:min(620px,100%);max-height:86vh;overflow:auto;border-radius:14px;padding:24px 26px 22px;
     background:linear-gradient(180deg,#0e1a24,#0a121a);border:1px solid #26425c;box-shadow:0 24px 90px rgba(0,0,0,.65);}
-  #help h2{color:#ffd060;letter-spacing:3px;font-size:13px;text-align:center;margin-bottom:14px;}
+  #help h2{color:#ffd060;letter-spacing:3px;font-size:var(--sm);text-align:center;margin-bottom:14px;}
   #help .now{font-size:20px;line-height:1.45;color:#d6ffea;text-align:center;
     background:rgba(127,208,160,.08);border:1px solid #2f6a4d;border-radius:11px;padding:15px 18px;}
-  #help .sec{margin-top:18px;color:#6fa0c8;font-size:11px;letter-spacing:2.5px;}
+  #help .sec{margin-top:18px;color:#6fa0c8;font-size:var(--sm);letter-spacing:2.5px;}
   #help .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:5px 14px;margin-top:9px;}
-  #help .kr{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#a9bdcd;}
-  #help .kk{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#dceaf6;background:#16283a;
+  #help .kr{display:flex;align-items:center;gap:9px;font-size:var(--sm);color:#a9bdcd;}
+  #help .kk{font-family:ui-monospace,Menlo,monospace;font-size:var(--sm);color:#dceaf6;background:#16283a;
     border:1px solid #2c4a63;border-radius:4px;padding:1px 7px;min-width:38px;text-align:center;flex:none;}
   #help .foot{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap;}
-  #help .foot button{cursor:pointer;font:inherit;font-size:12.5px;letter-spacing:1px;border-radius:8px;padding:9px 20px;
+  #help .foot button{cursor:pointer;min-height:44px;font:inherit;font-size:var(--sm);letter-spacing:1px;border-radius:8px;padding:9px 20px;
     background:#13283a;color:#cfe6fb;border:1px solid #3579a8;}
   #help .foot button:hover{background:#1a3550;}
   #help .foot button.course{background:#16301f;color:#a6f2c3;border-color:#3c6a52;}
@@ -347,7 +353,7 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #hitmarker:after{transform:rotate(90deg);}#hitmarker.on{opacity:1;transform:translate(-50%,-50%) scale(1);}
   /* Left column, not right: this grows a line per kill, and on the right that meant it slid under
      the controls list (measured 208x106px of overlap). The left middle is empty. */
-  #killfeed{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:12px;font-weight:700;letter-spacing:.4px;text-shadow:0 1px 3px #000;}
+  #killfeed{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:var(--sm);font-weight:700;letter-spacing:.4px;text-shadow:0 1px 3px #000;}
   .killline{padding:4px 7px;border-left:2px solid #ffcf64;background:linear-gradient(90deg,rgba(8,16,24,.7),transparent);color:#ffe6a0;animation:killin .18s ease-out;}
   .killline.enemy{border-color:#ff756c;color:#ffd0c8;}.killline.crit{border-color:#ff9b36;color:#fff0c8;box-shadow:0 0 9px rgba(255,120,30,.18);}
   .killline.rail{border-color:#8eefff;color:#d9fbff;text-shadow:0 0 7px #2edcff,0 1px 3px #000;}.killline.aa{border-color:#75c8ff;color:#d8f3ff;}
@@ -365,13 +371,13 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
        #objective  what wins this battle, and how far along you are
        #statPanel  reference numbers, parked under the minimap where they can be looked up
        #nextstep   what to do next, down by the other guidance at the bottom  */
-  #objective{text-align:center;font-size:13px;color:#cfe6fb;max-width:min(46vw,520px);}
+  #objective{text-align:center;font-size:var(--sm);color:#cfe6fb;max-width:min(46vw,520px);}
   #obtitle{color:#ff9a8a;letter-spacing:1px;}
-  #quickgoal{margin-top:2px;font-size:11px;color:#ffe6a0;letter-spacing:1px;}
+  #quickgoal{margin-top:2px;font-size:var(--sm);color:#ffe6a0;letter-spacing:1px;}
   #alertBar{position:absolute;top:80px;left:50%;transform:translateX(-50%);z-index:12;
     display:none;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
     border:1px solid #7a5a18;background:rgba(38,28,6,.86);color:#ffd060;
-    font-size:12px;letter-spacing:1px;white-space:nowrap;box-shadow:0 3px 14px rgba(0,0,0,.45);}
+    font-size:var(--sm);letter-spacing:1px;white-space:nowrap;box-shadow:0 3px 14px rgba(0,0,0,.45);}
   #alertBar.on{display:flex;}
   /* Reference numbers sit with the other reference number (money) on the left; the right column
      belongs to the map and the controls list, which is why the first attempt at parking these
@@ -383,14 +389,14 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #leftCol{position:absolute;top:116px;left:22px;width:min(300px,34vw);
     display:flex;flex-direction:column;gap:9px;pointer-events:none;
     max-height:calc(100vh - 300px);overflow:hidden;}
-  #statPanel{text-align:left;font-size:11px;color:#a9b8c8;line-height:1.6;}
+  #statPanel{text-align:left;font-size:var(--sm);color:#a9b8c8;line-height:1.6;}
   #hqrow{display:flex;gap:12px;}
   #hqrow .hq-e{color:#ff9a8a;} #hqrow .hq-f{color:#9fd0ff;}
   /* the compass DOES belong with the map — it is the same question asked in words */
   #obcompass{position:absolute;top:242px;right:18px;width:172px;text-align:right;
-    font-size:11px;color:#9fc6e8;letter-spacing:1px;}
+    font-size:var(--sm);color:#9fc6e8;letter-spacing:1px;}
   #nextstep{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);
-    max-width:min(80vw,720px);text-align:center;color:#a6f2c3;font-size:12px;letter-spacing:.3px;}
+    max-width:min(80vw,720px);text-align:center;color:#a6f2c3;font-size:var(--sm);letter-spacing:.3px;}
   /* ---- system menu: the way OUT of a battle -------------------------------------------------
      An exit already existed (#helpQuit) but it lived inside the `?` panel — on a key the action
      list labels "what should I do" — and touch has no keyboard at all, so on a phone there was
@@ -408,13 +414,13 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
     min-width:190px;padding:6px;border-radius:12px;border:1px solid #2c4a66;
     background:rgba(8,16,24,.97);box-shadow:0 10px 30px rgba(0,0,0,.55);pointer-events:auto;}
   #sysMenu.on{display:flex;}
-  .sys-item{background:none;border:none;color:#cfe6fb;font:inherit;font-size:13px;text-align:left;
+  .sys-item{background:none;border:none;color:#cfe6fb;font:inherit;font-size:var(--sm);text-align:left;
     padding:10px 12px;border-radius:8px;cursor:pointer;transition:.12s;}
   .sys-item:hover{background:rgba(40,70,96,.72);}
   .sys-item.danger{color:#ffb4a6;margin-top:3px;border-top:1px solid #24384c;border-radius:0 0 8px 8px;}
   .sys-item.danger:hover{background:#3a1e1a;}
   #shiphpwrap{position:absolute;left:22px;bottom:20px;width:300px;}
-  #shiphpwrap .lab{font-size:11px;letter-spacing:2px;color:#9fb6cc;margin-bottom:4px;}
+  #shiphpwrap .lab{font-size:var(--sm);letter-spacing:2px;color:#9fb6cc;margin-bottom:4px;}
   #shiphp{height:15px;background:#0c1620;border:1px solid #21384e;border-radius:5px;overflow:hidden;}
   #shiphp>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#39c46f,#86f0ad);transition:width .2s;}
   #prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font-size:15px;color:#eaf4ff;
@@ -435,7 +441,7 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #tut .tk{display:inline-block;margin:0 4px 9px;padding:5px 15px;border-radius:9px;
     background:#ffd35c;color:#20160a;font-weight:900;font-size:22px;letter-spacing:1px;
     font-family:ui-monospace,Menlo,Consolas,monospace;box-shadow:0 2px 0 #b7893a;}
-  #tut .ts{margin-top:9px;font-size:13px;color:#cfe0ee;text-shadow:0 1px 3px #000;letter-spacing:1px;
+  #tut .ts{margin-top:9px;font-size:var(--sm);color:#cfe0ee;text-shadow:0 1px 3px #000;letter-spacing:1px;
     background:rgba(8,16,26,.7);border-radius:20px;padding:3px 14px;display:inline-block;}
   #tut.pop .tt{animation:tutpop .55s cubic-bezier(.2,1.5,.4,1);}
   @keyframes tutpop{
@@ -447,28 +453,28 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
          mode change, and lists ONLY what actually works in the current situation. ---- */
   #actions{position:absolute;top:270px;right:18px;width:212px;max-height:calc(100vh - 286px);
     overflow-y:auto;background:rgba(6,14,22,.72);border:1px solid #24405a;border-radius:9px;
-    padding:9px 10px 8px;font-size:11.5px;color:#b9cbdb;line-height:1.5;pointer-events:none;
+    padding:9px 10px 8px;font-size:var(--sm);color:#b9cbdb;line-height:1.5;pointer-events:none;
     box-shadow:0 3px 14px rgba(0,0,0,.35);scrollbar-width:thin;}
   #actions.hidden{background:none;border:none;box-shadow:none;padding:4px 6px;}
   #actions.hidden #actTitle,#actions.hidden .actgrp{display:none;}
-  #actTitle{color:#8fd6ff;font-weight:700;letter-spacing:.5px;font-size:11px;margin-bottom:6px;
+  #actTitle{color:#8fd6ff;font-weight:700;letter-spacing:.5px;font-size:var(--sm);margin-bottom:6px;
     text-transform:uppercase;border-bottom:1px solid #1e3548;padding-bottom:5px;}
   /* The panel can't be scrolled (pointer-events:none keeps clicks going to the game), so it has
      to FIT. On a 1366x768 laptop the tallest plan was clipping its last few rows — and with the
      old corner hint deleted those keys had nowhere else to appear. */
   .actrow{display:flex;gap:7px;align-items:baseline;margin:2px 0;}
   .actkey{flex:none;min-width:40px;text-align:center;background:#16293b;border:1px solid #2e4c66;
-    border-radius:4px;color:#dceaf6;font-size:10px;font-weight:700;padding:1px 4px;
+    border-radius:4px;color:#dceaf6;font-size:var(--sm);font-weight:700;padding:1px 4px;
     font-family:ui-monospace,Menlo,Consolas,monospace;}
   .actrow span{flex:1;}
-  .actgrp.more{margin-top:7px;padding-top:6px;border-top:1px solid #1b3145;opacity:.78;font-size:10px;
+  .actgrp.more{margin-top:7px;padding-top:6px;border-top:1px solid #1b3145;opacity:.78;font-size:var(--sm);
     display:grid;grid-template-columns:1fr 1fr;gap:0 8px;}
-  .actgrp.more .actkey{min-width:28px;font-size:9px;padding:0 3px;}
+  .actgrp.more .actkey{min-width:28px;font-size:var(--sm);padding:0 3px;}
   .actgrp.more .actrow{margin:1px 0;gap:5px;}
-  #actFoot{margin-top:6px;color:#61798f;font-size:10px;text-align:right;}
+  #actFoot{margin-top:6px;color:#61798f;font-size:var(--sm);text-align:right;}
   #chatbox{position:absolute;left:22px;bottom:58px;width:min(430px,calc(100vw - 44px));pointer-events:none;}
   #chatlog{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;max-height:150px;overflow:hidden;
-    padding:8px 10px;border-radius:7px;color:#dbe9f4;font-size:12px;line-height:1.35;text-shadow:0 1px 2px #000;}
+    padding:8px 10px;border-radius:7px;color:#dbe9f4;font-size:var(--sm);line-height:1.35;text-shadow:0 1px 2px #000;}
   #chatbox.open{pointer-events:auto;}
   #chatbox.open #chatlog{background:rgba(5,13,21,.78);border:1px solid #29465d;overflow-y:auto;}
   .chatline{opacity:.88;overflow-wrap:anywhere;}
@@ -476,7 +482,7 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   .chatline.error{color:#ff9e91;}
   .chatline.captain{color:#e8f4ff;}
   #chatinput{display:none;width:100%;margin-top:5px;padding:9px 11px;border:1px solid #4c7a99;border-radius:7px;
-    outline:none;background:rgba(7,18,28,.96);color:#ecf7ff;font:13px 'Segoe UI',system-ui,sans-serif;}
+    outline:none;background:rgba(7,18,28,.96);color:#ecf7ff;font:var(--sm) 'Segoe UI',system-ui,sans-serif;}
   #chatbox.open #chatinput{display:block;}
   #minimap{position:absolute;top:64px;right:18px;width:172px;height:172px;border-radius:50%;
     border:1px solid #2a4660;background:rgba(8,16,24,.35);box-shadow:0 0 14px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;}
@@ -485,38 +491,38 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   #claudeIcon{width:44px;height:34px;image-rendering:pixelated;cursor:pointer;animation:claudeBob 2.6s ease-in-out infinite;}
   @keyframes claudeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   #claudeBubble{max-width:280px;background:rgba(10,20,32,.88);border:1px solid #2a4660;border-radius:10px;
-    padding:7px 10px;font-size:12px;line-height:1.45;color:#dce8f4;position:relative;}
-  #claudeBubble b{color:#f0a070;font-size:10px;letter-spacing:1.5px;display:block;margin-bottom:2px;}
+    padding:7px 10px;font-size:var(--sm);line-height:1.45;color:#dce8f4;position:relative;}
+  #claudeBubble b{color:#f0a070;font-size:var(--sm);letter-spacing:1.5px;display:block;margin-bottom:2px;}
   #claudeBubble:after{content:'';position:absolute;left:-6px;bottom:10px;border:6px solid transparent;border-right-color:#2a4660;border-left:0;}
-  #claudeX{position:absolute;top:2px;right:6px;color:#5f7a90;cursor:pointer;font-size:11px;}
+  #claudeX{position:absolute;top:2px;right:6px;color:#5f7a90;cursor:pointer;font-size:var(--sm);}
   #tactical{position:fixed;inset:0;z-index:18;display:none;align-items:center;justify-content:center;
     background:rgba(3,8,13,.86);pointer-events:auto;}
   #tactical .panel{width:min(92vw,900px);padding:14px 16px 16px;border:1px solid #42627c;border-radius:10px;background:#09131d;
     box-shadow:0 0 40px rgba(0,0,0,.75);}
   #tactical h2{font-size:17px;letter-spacing:3px;color:#9fd8ff;margin-bottom:4px;}
-  #tacticalHint{font-size:12px;color:#b7c7d5;margin-bottom:10px;}
+  #tacticalHint{font-size:var(--sm);color:#b7c7d5;margin-bottom:10px;}
   #tacticalCanvas{display:block;width:100%;height:min(72vh,620px);border:1px solid #29465d;background:#07111a;}
 
   /* ---- Shop ---- */
   #shop{position:fixed;top:0;right:0;bottom:0;width:300px;z-index:15;background:rgba(9,16,24,.94);
     border-left:1px solid #21384e;padding:16px;display:none;overflow-y:auto;}
   #shop h2{font-size:15px;letter-spacing:2px;color:#9fc6e8;margin-bottom:3px;}
-  #shop .hint{font-size:11px;color:#6b7d92;margin-bottom:10px;line-height:1.5;}
+  #shop .hint{font-size:var(--sm);color:#6b7d92;margin-bottom:10px;line-height:1.5;}
   /* the wallet lives next to the price tags — the top-left HUD figure is a screen away */
   #shopHead{position:sticky;top:-16px;z-index:3;margin:0 -16px 8px;padding:8px 16px;
     background:rgba(9,16,24,.97);border-bottom:1px solid #21384e;display:flex;align-items:center;justify-content:space-between;gap:8px;}
   #shopBal{font-size:19px;color:#ffe08a;letter-spacing:1px;text-shadow:0 0 8px rgba(255,200,80,.35);}
-  #shopDPS{font-size:12px;color:#9fc6e8;white-space:nowrap;}
-  #shopPause{font-size:11px;color:#8fc9e9;background:#10222f;border:1px solid #2a4660;border-radius:20px;padding:3px 10px;white-space:nowrap;}
+  #shopDPS{font-size:var(--sm);color:#9fc6e8;white-space:nowrap;}
+  #shopPause{font-size:var(--sm);color:#8fc9e9;background:#10222f;border:1px solid #2a4660;border-radius:20px;padding:3px 10px;white-space:nowrap;}
   #shopPause.running{color:#ffc07a;background:#2a1a0f;border-color:#5c3a1c;}   /* warm = you are still exposed out there */
   /* Overlay, not in flow: it used to sit above #shopList, so every appearance shoved the
      weapon list down under the player's cursor mid-click. */
-  #shopToast{display:none;position:absolute;left:12px;right:12px;z-index:3;padding:8px 11px;border-radius:8px;font-size:12px;line-height:1.45;
+  #shopToast{display:none;position:absolute;left:12px;right:12px;z-index:3;padding:8px 11px;border-radius:8px;font-size:var(--sm);line-height:1.45;
     border:1px solid #2a4660;background:rgba(14,26,38,.97);color:#cfe6fb;box-shadow:0 6px 16px rgba(0,0,0,.45);animation:toastIn .18s ease-out;}
   #shopToast.ok{border-color:#3fae78;background:#10281c;color:#a6f2c3;}
   #shopToast.bad{border-color:#a8503f;background:#2a1512;color:#ffb3a4;}
   @keyframes toastIn{from{opacity:0;transform:translateY(-3px);}to{opacity:1;transform:none;}}
-  .witem .st{display:none;margin-top:5px;font-size:10px;letter-spacing:1px;color:#8ff0b4;}
+  .witem .st{display:none;margin-top:5px;font-size:var(--sm);letter-spacing:1px;color:#8ff0b4;}
   .witem.sel .st{display:block;}
   /* the install action lives inside the panel — a phone has no F key, and no room beside it */
   #shopInstall{display:none;position:sticky;bottom:-16px;z-index:3;width:calc(100% + 32px);margin:8px -16px 0;
@@ -529,32 +535,32 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   .witem.sel{border-color:#5fd0ff;background:#13283a;box-shadow:0 0 10px rgba(95,208,255,.3);}
   .witem.poor{opacity:.45;}
   #shopTabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
-  .stab{flex:1;min-width:50px;padding:6px 3px;font-size:11px;letter-spacing:.5px;border:1px solid #21384e;border-radius:7px;background:#0e1a26;color:#7e93a8;cursor:pointer;transition:.12s;}
+  .stab{flex:1;min-width:50px;min-height:40px;padding:6px 3px;font-size:var(--sm);letter-spacing:.5px;border:1px solid #21384e;border-radius:7px;background:#0e1a26;color:#7e93a8;cursor:pointer;transition:.12s;}
   .stab.on{border-color:#5fd0ff;background:#13283a;color:#cfe6fb;box-shadow:0 0 8px rgba(95,208,255,.25);}
   .witem.rec{border-color:#8a6d2f;}
   .witem.rec:hover{border-color:#ffd060;}
-  .showall{width:100%;padding:8px;margin:4px 0 10px;font-size:12px;border:1px dashed #2a4660;border-radius:7px;background:transparent;color:#6fa0c8;cursor:pointer;}
+  .showall{width:100%;padding:8px;margin:4px 0 10px;font-size:var(--sm);border:1px dashed #2a4660;border-radius:7px;background:transparent;color:#6fa0c8;cursor:pointer;}
   .showall:hover{border-color:#3d6a90;color:#9fc6e8;}
   .witem .wn{color:#cfe6fb;font-size:14px;font-weight:600;display:flex;justify-content:space-between;}
-  .witem .wc{color:#ffe08a;font-size:13px;}
-  .witem .wd{color:#7e93a8;font-size:11px;margin-top:3px;line-height:1.4;}
-  .witem .wt{font-size:10px;color:#5f7a90;}
+  .witem .wc{color:#ffe08a;font-size:var(--sm);}
+  .witem .wd{color:#7e93a8;font-size:var(--sm);margin-top:3px;line-height:1.4;}
+  .witem .wt{font-size:var(--sm);color:#5f7a90;}
 
   /* ---- Harbor upgrades ---- */
   #harbor,#build{position:fixed;top:0;left:0;bottom:0;width:330px;z-index:15;background:rgba(9,16,24,.95);
     border-right:1px solid #21384e;padding:16px;display:none;overflow-y:auto;}
   #build h2{font-size:15px;letter-spacing:2px;color:#9fe0a0;margin-bottom:3px;}
-  #build .hint{font-size:11px;color:#6b7d92;margin-bottom:10px;line-height:1.5;}
+  #build .hint{font-size:var(--sm);color:#6b7d92;margin-bottom:10px;line-height:1.5;}
   #harbor h2{font-size:15px;letter-spacing:2px;color:#9fc6e8;margin-bottom:3px;}
-  #harbor .hint{font-size:11px;color:#6b7d92;margin-bottom:10px;line-height:1.5;}
-  #harbor .path{font-size:12px;letter-spacing:2px;color:#7fd0a0;margin:14px 0 6px;text-transform:uppercase;}
+  #harbor .hint{font-size:var(--sm);color:#6b7d92;margin-bottom:10px;line-height:1.5;}
+  #harbor .path{font-size:var(--sm);letter-spacing:2px;color:#7fd0a0;margin:14px 0 6px;text-transform:uppercase;}
   .uitem{padding:9px 10px;margin-bottom:7px;border:1px solid #21384e;border-radius:8px;cursor:pointer;background:#0e1a26;transition:.12s;}
   .uitem:hover{border-color:#3d6a90;}
   .uitem.maxed{opacity:.55;cursor:default;border-color:#2a4a36;}
   .uitem.poor{opacity:.45;}
-  .uitem .un{color:#cfe6fb;font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px;}
-  .uitem .uc{color:#ffe08a;font-size:12px;white-space:nowrap;}
-  .uitem .ud{color:#7e93a8;font-size:11px;margin-top:3px;line-height:1.4;}
+  .uitem .un{color:#cfe6fb;font-size:var(--sm);font-weight:600;display:flex;justify-content:space-between;gap:8px;}
+  .uitem .uc{color:#ffe08a;font-size:var(--sm);white-space:nowrap;}
+  .uitem .ud{color:#7e93a8;font-size:var(--sm);margin-top:3px;line-height:1.4;}
   .uitem .lv{color:#7fd0a0;}
 
   /* ---- End ---- */
@@ -572,12 +578,12 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
     color:#eaf6ff;border-radius:8px;cursor:pointer;}
   #fatalError{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(4,9,14,.9);}
   #fatalError .card{width:min(560px,94vw);padding:24px;border:1px solid #c65b54;border-radius:12px;background:#151d27;box-shadow:0 12px 55px #000;color:#dfeaf4;}
-  #fatalError h2{margin-bottom:10px;color:#ff8a7e;letter-spacing:2px;font-size:20px;}#fatalError p{color:#aebfd0;font-size:13px;line-height:1.55;}
-  #fatalError code{display:block;max-height:110px;overflow:auto;margin:13px 0;padding:9px;border-radius:6px;background:#0a1018;color:#ffd0c8;font:11px ui-monospace,monospace;white-space:pre-wrap;}
+  #fatalError h2{margin-bottom:10px;color:#ff8a7e;letter-spacing:2px;font-size:20px;}#fatalError p{color:#aebfd0;font-size:var(--sm);line-height:1.55;}
+  #fatalError code{display:block;max-height:110px;overflow:auto;margin:13px 0;padding:9px;border-radius:6px;background:#0a1018;color:#ffd0c8;font:var(--sm) ui-monospace,monospace;white-space:pre-wrap;}
   #fatalError button{padding:9px 14px;border:1px solid #5fd0ff;border-radius:7px;background:#19435f;color:#eaf6ff;cursor:pointer;}
   #settings{position:fixed;z-index:26;top:50%;left:50%;transform:translate(-50%,-50%);display:none;width:min(390px,92vw);padding:18px;border:1px solid #42627c;border-radius:10px;background:rgba(8,17,27,.97);box-shadow:0 12px 55px #000;}
-  #settings h2{font-size:17px;letter-spacing:2px;color:#9fd8ff;margin-bottom:5px;}#settings p{font-size:12px;color:#8ea3b7;line-height:1.45;margin-bottom:12px;}
-  #settingsList{display:flex;flex-direction:column;gap:7px}.setitem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #21384e;border-radius:7px;background:#0d1925;color:#d9e8f5;font-size:13px;cursor:pointer}.setitem b{color:#7fd0a0;font-size:11px;letter-spacing:1px}.setitem.off b{color:#ff9b88;}
+  #settings h2{font-size:17px;letter-spacing:2px;color:#9fd8ff;margin-bottom:5px;}#settings p{font-size:var(--sm);color:#8ea3b7;line-height:1.45;margin-bottom:12px;}
+  #settingsList{display:flex;flex-direction:column;gap:7px}.setitem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #21384e;border-radius:7px;background:#0d1925;color:#d9e8f5;font-size:var(--sm);cursor:pointer}.setitem b{color:#7fd0a0;font-size:var(--sm);letter-spacing:1px}.setitem.off b{color:#ff9b88;}
   .bounty{position:fixed;z-index:16;pointer-events:none;font:bold 17px ui-monospace,monospace;color:#ffd166;
     text-shadow:0 0 10px rgba(255,190,60,.5),0 2px 3px #000;transition:transform .72s cubic-bezier(.35,-0.25,.5,1),opacity .72s ease-in;}
   .bounty.boss{font-size:26px;color:#ffe9a8;text-shadow:0 0 18px rgba(255,200,70,.85),0 2px 4px #000;}
@@ -590,8 +596,8 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
     text-align:center;pointer-events:none;opacity:0;background:rgba(4,9,15,0);transition:opacity .25s ease-out,background .25s ease-out;}
   #bannerCard.show{opacity:1;background:rgba(4,9,15,.55);pointer-events:auto;cursor:pointer;}
   #bannerCard .bc-title{font-size:30px;letter-spacing:3px;color:#9fc6e8;text-shadow:0 2px 12px rgba(0,0,0,.6);}
-  #bannerCard .bc-sub{margin-top:10px;font-size:16px;color:#cfe6fb;max-width:640px;line-height:1.5;}
-  #bannerCard .bc-hint{margin-top:18px;font-size:11px;color:#6b7d92;letter-spacing:1px;}
+  #bannerCard .bc-sub{padding:0 20px;margin-top:10px;font-size:16px;color:#cfe6fb;max-width:640px;line-height:1.5;}
+  #bannerCard .bc-hint{margin-top:18px;font-size:var(--sm);color:#6b7d92;letter-spacing:1px;}
   #bannerCard.danger .bc-title{color:#ff7a6a;animation:dangerPulse .5s ease-in-out infinite alternate;}
   @keyframes dangerPulse{from{text-shadow:0 0 6px rgba(255,90,70,.4);}to{text-shadow:0 0 22px rgba(255,90,70,.9);}}
   /* ---- Mobile touch controls ---- */
@@ -601,17 +607,17 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   .touch-stick{left:22px;bottom:82px;width:132px;height:132px;border-radius:50%;}
   .touch-stick .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(127,210,255,.35);border:1px solid rgba(210,245,255,.75);box-shadow:0 0 16px rgba(95,208,255,.28);}
   .touch-look{right:16px;bottom:92px;width:176px;height:176px;border-radius:18px;}
-  .touch-look:after{content:'LOOK';position:absolute;inset:auto 0 8px;text-align:center;font-size:10px;letter-spacing:2px;color:rgba(210,230,245,.45);}
+  .touch-look:after{content:'LOOK';position:absolute;inset:auto 0 8px;text-align:center;font-size:var(--sm);letter-spacing:2px;color:rgba(210,230,245,.45);}
   #touchButtons{position:absolute;right:18px;bottom:282px;display:grid;grid-template-columns:repeat(3,58px);gap:8px;pointer-events:auto;}
-  .tbtn{height:48px;border-radius:11px;border:1px solid rgba(130,205,245,.48);background:rgba(8,18,28,.68);color:#eaf7ff;font:bold 10px ui-monospace,monospace;letter-spacing:.6px;text-shadow:0 1px 2px #000;box-shadow:0 3px 14px rgba(0,0,0,.34);touch-action:none;}
+  .tbtn{height:48px;border-radius:11px;border:1px solid rgba(130,205,245,.48);background:rgba(8,18,28,.68);color:#eaf7ff;font:bold var(--sm) ui-monospace,monospace;letter-spacing:.6px;text-shadow:0 1px 2px #000;box-shadow:0 3px 14px rgba(0,0,0,.34);touch-action:none;}
   .tbtn.primary{height:58px;background:rgba(110,36,28,.78);border-color:rgba(255,140,110,.72);color:#ffe7dc;}
   .tbtn.on{background:rgba(40,90,120,.86);border-color:#8bdcff;color:#fff;}
   #touchUtility{position:absolute;left:18px;top:88px;display:flex;gap:7px;flex-wrap:wrap;width:min(330px,calc(100vw - 36px));pointer-events:auto;}
   body.touch-ready #comms{top:210px!important;width:min(300px,58vw)!important;}
   body.touch-ready #claude{bottom:230px;}
   body.touch-ready #claudeBubble{max-width:46vw;}
-  #touchUtility .tbtn{height:36px;min-width:58px;padding:0 8px;border-radius:18px;background:rgba(8,18,28,.55);font-size:9px;}
-  #touchHint{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);padding:5px 9px;border-radius:999px;background:rgba(6,14,22,.55);border:1px solid rgba(120,180,220,.25);font-size:10px;color:rgba(230,245,255,.74);letter-spacing:.7px;white-space:nowrap;}
+  #touchUtility .tbtn{height:36px;min-width:58px;padding:0 8px;border-radius:18px;background:rgba(8,18,28,.55);font-size:var(--sm);}
+  #touchHint{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);padding:5px 9px;border-radius:999px;background:rgba(6,14,22,.55);border:1px solid rgba(120,180,220,.25);font-size:var(--sm);color:rgba(230,245,255,.74);letter-spacing:.7px;white-space:nowrap;}
   @media (pointer:fine) and (min-width:900px){ body:not(.touch-forced) #touchControls{display:none!important;} }
   /* A landscape phone is WIDE but SHORT — 844x390 on an iPhone — so the max-width block
      below never matches and it gets the untuned desktop layout. Measured there: the top row
@@ -621,29 +627,29 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
   @media (pointer:coarse) and (max-height:560px){
     /* Landscape on a phone: barely 375px of height, so the top collapses to two short lines and
        the guidance sits just above the mode line rather than halfway up the screen. */
-    #objective{position:absolute;top:30px;left:0;right:0;max-width:none;font-size:10px;}
+    #objective{position:absolute;top:30px;left:0;right:0;max-width:none;font-size:var(--sm);}
     #score{display:none;}
     #alertBar{top:58px;left:0;right:0;transform:none;width:auto;border-radius:0;
-      border-left:0;border-right:0;justify-content:center;font-size:10px;padding:3px 8px;}
+      border-left:0;border-right:0;justify-content:center;font-size:var(--sm);padding:3px 8px;}
     #statPanel{display:none;} #obcompass{display:none;}
-    #nextstep{bottom:132px;font-size:10px;max-width:94vw;}
+    #nextstep{bottom:132px;font-size:var(--sm);max-width:94vw;}
     #minimap{width:92px;height:92px;top:78px;right:8px;}
     #actions{display:none!important;}
     #killfeed{display:none;}
-    #objective{font-size:10px!important;}#objective div:last-child{font-size:9px!important;}
-    #score{font-size:10px;max-width:34vw;text-align:right;}#money{font-size:15px;}
+    #objective{font-size:var(--sm)!important;}#objective div:last-child{font-size:var(--sm)!important;}
+    #score{font-size:var(--sm);max-width:34vw;text-align:right;}#money{font-size:15px;}
     #minimap{width:104px;height:104px;top:48px;right:12px;}
-    #prompt{bottom:60px;max-width:60vw;font-size:11px;text-align:center;}
+    #prompt{bottom:60px;max-width:60vw;font-size:var(--sm);text-align:center;}
     #shiphpwrap{left:14px;bottom:14px;width:140px;}
     .touch-stick{width:104px;height:104px;left:14px;bottom:56px;}
     .touch-stick .knob{width:42px;height:42px;margin:-21px 0 0 -21px;}
     .touch-look{width:118px;height:118px;right:12px;bottom:56px;}
     /* a single row clears both the objective above and the two pads below */
     #touchButtons{grid-template-columns:repeat(6,44px);gap:6px;right:12px;bottom:12px;}
-    .tbtn{height:36px;font-size:8px}.tbtn.primary{height:36px}
+    .tbtn{height:36px;font-size:var(--sm)}.tbtn.primary{height:36px}
     /* keep the utility row on ONE line so the radio log below it stays readable */
     #touchUtility{top:44px;left:14px;width:min(370px,54vw);gap:5px;flex-wrap:nowrap;}
-    #touchUtility .tbtn{height:28px;min-width:44px;padding:0 6px;font-size:8px;}
+    #touchUtility .tbtn{height:28px;min-width:44px;padding:0 6px;font-size:var(--sm);}
     #touchHint{display:none;}   /* the prompt above now carries the touch wording */
     body.touch-ready #comms{top:78px!important;width:min(215px,32vw)!important;}
     body.touch-ready #claude{bottom:auto;top:180px;}
@@ -664,25 +670,91 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
        also what stops the top-right group from sitting on the minimap); the alert band spans the
        screen under that. Reference numbers and the compass stand down — the objective line and
        the guidance line already carry what they were repeating. */
-    #objective{position:absolute;top:34px;left:0;right:0;max-width:none;font-size:11px;}
+    #objective{position:absolute;top:34px;left:0;right:0;max-width:none;font-size:var(--sm);}
     /* the stats strip wraps to five lines at this width and drags the whole top bar down with
        it — 65px tall, which is what was landing on the objective line below */
     #score{display:none;}
     #alertBar{top:66px;left:0;right:0;transform:none;width:auto;border-radius:0;
-      border-left:0;border-right:0;justify-content:center;font-size:10.5px;padding:5px 10px;}
+      border-left:0;border-right:0;justify-content:center;font-size:var(--sm);padding:5px 10px;}
     #statPanel{display:none;}
     #obcompass{display:none;}
     /* narrow lines wrap three ways, so six radio calls became a 307px column — capped and
        clipped instead, oldest off the bottom */
     #leftCol{max-height:min(34vh,180px);width:min(300px,42vw);}
-    #nextstep{bottom:196px;font-size:11px;max-width:92vw;}
+    #nextstep{bottom:196px;font-size:var(--sm);max-width:92vw;}
     #minimap{width:104px;height:104px;top:96px;right:10px;}
-    #killfeed{display:none;}#score{font-size:10px;max-width:36vw;text-align:right;}#money{font-size:16px;}
-    #objective{font-size:10px!important;}#objective div:last-child{font-size:9px!important;}
-    #prompt{bottom:52px;max-width:82vw;font-size:12px;text-align:center;}
+    #killfeed{display:none;}#score{font-size:var(--sm);max-width:36vw;text-align:right;}#money{font-size:16px;}
+    #objective{font-size:var(--sm)!important;}#objective div:last-child{font-size:var(--sm)!important;}
+    #prompt{bottom:52px;max-width:82vw;font-size:var(--sm);text-align:center;}
     #shiphpwrap{left:18px;bottom:18px;width:185px;}#actions{display:none!important;}
-    #touchButtons{grid-template-columns:repeat(3,54px);right:12px;bottom:252px}.tbtn{height:44px;font-size:9px}.tbtn.primary{height:54px}
+    #touchButtons{grid-template-columns:repeat(3,54px);right:12px;bottom:252px}.tbtn{height:44px;font-size:var(--sm)}.tbtn.primary{height:54px}
     .touch-look{width:154px;height:154px;right:10px;bottom:82px}.touch-stick{width:118px;height:118px;left:16px;bottom:74px}
+  }
+
+  /* ---- one way out of every panel you can see: a phone has no H, K, B or N key ---- */
+  .pclose{position:absolute;top:8px;right:8px;z-index:4;width:44px;height:44px;border-radius:9px;border:1px solid #2c4a66;
+    background:rgba(10,20,30,.9);color:#cfe6fb;font:20px/1 system-ui,sans-serif;cursor:pointer;}
+  .pclose:hover{background:rgba(20,40,58,.95);color:#fff;}
+  #harbor .pclose,#build .pclose{position:sticky;top:0;right:0;float:right;margin:-6px -6px 4px 8px;}
+  #tactical .panel{position:relative;}
+  #shopHead{padding-right:62px;flex-wrap:wrap;min-height:60px;}
+  #shopHead .pclose{top:8px;}
+  #settings h2,#tactical h2,#tacticalHint{padding-right:44px;}
+  /* ---- results: the buttons side by side, the way on first ---- */
+  #overBtns{flex:none;display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px;}
+  #over #overNext,#over #overRetry{background:linear-gradient(180deg,#1f6a47,#15402e);border-color:#7fd0a0;color:#e6fff1;}
+  #splash .zh{margin-top:6px;color:#bfe0f7;font-size:clamp(20px,4.4vw,34px);letter-spacing:.5em;padding-left:.5em;
+    opacity:0;animation:spFade .8s ease .6s forwards;}
+  #splash .zh:empty{display:none;}
+  /* ---- a phone held upright --------------------------------------------------------------
+     Every piece has its own band, so nothing sits on anything else: money and menu, the goal,
+     the six panel buttons beside the map, the radio; then open water; then what to do next on
+     the left and the fire buttons on the right, the two pads, one line of help and the hull. */
+  .touch-look:after{content:attr(data-label);font-size:var(--sm);}
+  body.touch-ready #sysBtn,body.touch-ready #sushiBtn{width:44px;height:44px;}
+  body.touch-ready #frGear{min-width:44px;min-height:44px;}
+  body.touch-ready #tut .ts{pointer-events:auto;padding:10px 18px;}
+  @media (max-width:760px) and (orientation:portrait){
+    body.touch-ready #touchHint{display:none;}
+    body.touch-ready #topbar{padding:0 12px;}
+    body.touch-ready #objective{top:50px;}
+    body.touch-ready #minimap{top:108px;}
+    body.touch-ready #alertBar{top:210px;}
+    body.touch-ready #touchUtility{left:12px;top:108px;width:200px;display:grid;grid-template-columns:repeat(3,60px);gap:8px;}
+    body.touch-ready #touchUtility .tbtn{height:44px;min-width:0;padding:0;border-radius:12px;font-size:var(--sm);}
+    body.touch-ready #touchUtility [data-act="menu"]{display:none;}   /* the ☰ above is the same menu */
+    body.touch-ready #leftCol{top:290px;left:12px;max-height:112px;}
+    body.touch-ready #comms{top:auto!important;width:auto!important;}
+    body.touch-ready #tut{top:204px;width:94vw;}
+    body.touch-ready #tut .tt{font-size:19px;padding:11px 16px;}
+    body.touch-ready.lesson #leftCol{display:none;}
+    body.touch-ready .touch-stick{left:12px;bottom:112px;width:128px;height:128px;}
+    body.touch-ready .touch-look{right:12px;bottom:112px;width:178px;height:150px;}
+    body.touch-ready #touchButtons{right:12px;bottom:272px;grid-template-columns:repeat(3,54px);gap:8px;align-items:end;}
+    body.touch-ready #touchButtons .tbtn{height:48px;font-size:var(--sm);letter-spacing:0;padding:0;}
+    body.touch-ready #touchButtons .tbtn.primary{height:58px;}
+    body.touch-ready #nextstep{left:12px;transform:none;bottom:252px;width:calc(100vw - 214px);max-width:none;text-align:left;}
+    body.touch-ready #claude{left:12px;bottom:auto;top:212px;align-items:flex-start;}
+    body.touch-ready #claudeBubble:after{bottom:auto;top:10px;}
+    body.touch-ready.lesson #claude{display:none;}
+    body.touch-ready #claudeBubble{max-width:calc(100vw - 90px);}
+    body.touch-ready #prompt{bottom:48px;width:max-content;max-width:calc(100vw - 24px);font-size:var(--sm);padding:6px 12px;}
+    body.touch-ready #shiphpwrap{left:12px;right:12px;bottom:12px;width:auto;display:flex;align-items:center;gap:10px;}
+    body.touch-ready #shiphpwrap .lab{margin:0;letter-spacing:0;white-space:nowrap;}
+    body.touch-ready #shiphp{flex:1;}
+  }
+  @media (max-width:760px) and (orientation:portrait) and (max-height:760px){
+    body.touch-ready #claudeBubble{display:none!important;}   /* a small phone has no water to spare */
+    body.touch-ready #leftCol{top:254px;max-height:60px;}
+  }
+  @media (pointer:coarse) and (max-height:560px){
+    body.touch-ready #touchUtility{top:52px;}
+    body.touch-ready #touchUtility .tbtn{height:40px;min-width:46px;}
+    body.touch-ready #touchUtility [data-act="menu"]{display:none;}
+    body.touch-ready #touchButtons{grid-template-columns:repeat(6,48px);bottom:8px;}
+    body.touch-ready #touchButtons .tbtn,body.touch-ready #touchButtons .tbtn.primary{height:44px;padding:0;letter-spacing:0;}
+    body.touch-ready #comms{top:100px!important;}
+    body.touch-ready #minimap{top:64px;}
   }
 </style>
 </head>
@@ -691,6 +763,7 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
 <div id="splash">
   <div class="anchor">&#9875;</div>
   <div class="title sweep" id="splashTitle">IRON TIDE</div>
+  <div class="zh" id="splashZh"></div>
   <div class="by" id="splashBy">by <b>IronTideDev</b></div>
   <div class="rule"></div>
   <div class="stars" id="splashStars"></div>
@@ -771,7 +844,7 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
 
 <div id="tactical">
   <div class="panel">
-    <h2>🗺 TACTICAL MAP</h2>
+    <button class="pclose" onclick="toggleTacticalMap()">✕</button><h2>TACTICAL MAP</h2>
     <div id="tacticalHint">The whole theater at a glance. Press N to close.</div>
     <canvas id="tacticalCanvas" width="860" height="620"></canvas>
   </div>
@@ -779,7 +852,7 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
 
 <!-- SHOP -->
 <div id="shop">
-  <div id="shopHead"><span id="shopBal">$0</span><span id="shopDPS"></span><span id="shopPause">⏸ war paused</span></div>
+  <div id="shopHead"><span id="shopBal">$0</span><span id="shopDPS"></span><span id="shopPause">⏸ war paused</span><button class="pclose" onclick="toggleShop()">✕</button></div>
   <h2>ARMORY</h2>
   <div class="hint">Click a weapon, then press <b>F</b> to install it.</div>
   <div id="shopToast"></div>
@@ -789,26 +862,29 @@ if(location.pathname.indexOf('/irontide/')===0 && location.hostname!=='videogame
 
 <!-- HARBOR UPGRADES -->
 <div id="harbor">
-  <h2>⚓ HARBOR COMMAND</h2>
+  <button class="pclose" onclick="toggleHarbor()">✕</button><h2>HARBOR COMMAND</h2>
   <div class="hint">Spend funds to fortify and supply your harbor. Press <b>H</b> to close.</div>
   <div id="harborList"></div>
 </div>
 
 <!-- ISLAND BUILD -->
 <div id="build">
-  <h2>🏝️ ISLAND ENGINEERS</h2>
+  <button class="pclose" onclick="toggleBuild()">✕</button><h2>ISLAND ENGINEERS</h2>
   <div class="hint">No slot limit: every structure has a huge physical footprint and needs clear ground. Face the build location, then click. Press <b>B</b> to close.</div>
   <div id="buildList"></div>
 </div>
-<div id="settings"><h2>⚙ SETTINGS</h2><p>Visual combat feedback is optional. Press <b>K</b> to close.</p><div id="settingsList"></div></div>
+<div id="settings"><button class="pclose" onclick="toggleSettings()">✕</button><h2>SETTINGS</h2><p>Visual combat feedback is optional. Press <b>K</b> to close.</p><div id="settingsList"></div></div>
 
 <!-- END -->
 <div id="over">
   <h2 id="overTitle">SHIP LOST</h2>
   <p id="overText"></p>
-  <button id="overRetry" onclick="retrySameWar()">⚓ RETRY THEATER</button>
-  <button id="overShare" onclick="downloadBattleReport()">📸 BATTLE REPORT</button>
-  <button id="overNew" onclick="location.reload()">NEW COMMAND</button>
+  <div id="overBtns">
+    <button id="overNext" onclick="nextTheater()" style="display:none">NEXT BATTLE</button>
+    <button id="overRetry" onclick="retrySameWar()">RETRY THEATER</button>
+    <button id="overShare" onclick="downloadBattleReport()">BATTLE REPORT</button>
+    <button id="overNew" onclick="location.reload()">NEW COMMAND</button>
+  </div>
 </div>
 <div id="help"><div class="card">
   <h2 id="helpTitle">⚓ WHAT DO I DO NOW?</h2>
@@ -2251,8 +2327,8 @@ function addShipGraphicDetails(g,def,L,B,deckY,enemy){
     const radar=new THREE.Mesh(new THREE.BoxGeometry(2.8,.15,1.2),dark);radar.position.set(B*.7,deckY+9,-L*.08);g.add(radar);g.userData.radarBar=radar;
   }else{
     // Larger combatants receive armored directors and visible secondary batteries.
-    if(def.len>55){const director=mkCyl(1.0,1.3,1.4,dark,10);director.position.set(0,deckY+5.4,L*.12);g.add(director);
-      const rangefinder=mkBox(4,.35,.45,dark);rangefinder.position.set(0,deckY+5.8,L*.12);g.add(rangefinder);}
+    if(def.len>55){const director=mkCyl(1.0,1.3,1.4,dark,10);director.position.set(0,deckY+5.3,0);g.add(director);   // on the bridge roof, behind the helm: any further forward and it hangs in front of the captain's eyes
+      const rangefinder=mkBox(4,.35,.45,dark);rangefinder.position.set(0,deckY+5.7,0);g.add(rangefinder);}
     const sec=def.len>80?6:def.len>55?4:2;
     for(let i=0;i<sec;i++){const side=i%2?1:-1,z=(Math.floor(i/2)-Math.floor(sec/4))*L*.22;
       const mount=mkCyl(.45,.55,.35,dark,10);mount.position.set(side*B*.72,deckY+.55,z);g.add(mount);
@@ -3716,7 +3792,7 @@ function nextCallsign(){ const i=_callsignN++; return CALLSIGNS[i%CALLSIGNS.leng
 function commsInit(){ if(document.getElementById('comms'))return; const hud=document.getElementById('hud'); if(!hud)return;
   const d=document.createElement('div'); d.id='comms';
   // into the shared left column — parked at a fixed top:120 it sat straight on the stat panel
-  d.style.cssText='pointer-events:none;font-size:11px;line-height:1.55;text-shadow:0 1px 3px #000;';
+  d.style.cssText='pointer-events:none;font-size:var(--sm);line-height:1.55;text-shadow:0 1px 3px #000;';
   const col=document.getElementById('leftCol');
   if(col) col.insertBefore(d, document.getElementById('killfeed')); else hud.appendChild(d); }
 // Radio traffic, filtered and paced.
@@ -3955,14 +4031,14 @@ function showMedals(){
   for(const a of shown){ const got=career.achievements.includes(a.id);
     html+='<div style="padding:12px;border:1px solid '+(got?'#7a622a':'#1c3145')+';border-radius:10px;background:'+(got?'rgba(255,208,96,0.06)':'rgba(255,255,255,0.02)')+';'+(got?'':'filter:grayscale(1);opacity:.55')+'">'+
       '<div style="font-size:26px">'+a.icon+'</div>'+
-      '<div style="color:'+(got?'#ffd060':'#7e93a8')+';font-size:12px;letter-spacing:1px;margin-top:4px">'+a.name()+'</div>'+
-      '<div style="color:#9fb1bd;font-size:11px;margin-top:3px;line-height:1.5">'+a.desc()+'</div>'+
+      '<div style="color:'+(got?'#ffd060':'#7e93a8')+';font-size:var(--sm);letter-spacing:1px;margin-top:4px">'+a.name()+'</div>'+
+      '<div style="color:#9fb1bd;font-size:var(--sm);margin-top:3px;line-height:1.5">'+a.desc()+'</div>'+
       // locked medals show how far along you are — "12 / 25" beats "Sink 25 warships" with no
       // sense of whether you are nearly there or have not started
       (!got&&a.prog ? (()=>{ const [cur,goal]=a.prog(career); const pct=Math.max(0,Math.min(100,Math.round(cur/goal*100)));
         return '<div style="margin-top:7px"><div style="height:4px;border-radius:3px;background:#16202b;overflow:hidden">'+
           '<div style="height:100%;width:'+pct+'%;background:#5fd0ff;opacity:.75"></div></div>'+
-          '<div style="color:#7e93a8;font-size:10px;margin-top:3px">'+Math.min(cur,goal)+' / '+goal+'</div></div>'; })() : '')+
+          '<div style="color:#7e93a8;font-size:var(--sm);margin-top:3px">'+Math.min(cur,goal)+' / '+goal+'</div></div>'; })() : '')+
       '</div>';
   }
   html+='</div>';
@@ -3995,7 +4071,7 @@ function loadGameSettings(){ applySettingsBlob(gameSettings, readSettingsBlob(),
 function saveGameSettings(){try{localStorage.setItem('ironTideSettings',JSON.stringify({sv:SETTINGS_VER,...SETTINGS,...gameSettings}));}catch(e){}}   // one key, two panels — always persist the union
 function refreshSettings(){const list=document.getElementById('settingsList');if(!list)return;list.innerHTML='';const rows=[['combatFeedback','Hit marker & kill feed'],['damageNumbers','Floating damage numbers'],['cameraShake','Camera shake'],['pauseInArmory','Pause the war in the armory'],['hideActions','Hide the \u201cwhat can I do\u201d list'],['autoTakeoff','Auto takeoff (taxi for me)'],['cinematic','Cinematic look (darker, hazier)'],['advancedFlight','Advanced flying (roll all the way over — barrel rolls)']];rows.forEach(([key,label])=>{const d=document.createElement('button');d.className='setitem'+(gameSettings[key]?'':' off');d.innerHTML='<span>'+trText(label)+'</span><b>'+trText(gameSettings[key]?'ON':'OFF')+'</b>';d.onclick=()=>{gameSettings[key]=!gameSettings[key];saveGameSettings();refreshSettings();if(!gameSettings.damageNumbers)clearDamageNumbers();if(key==='cinematic')applyCinematic();};list.appendChild(d);});}
 function toggleSettings(){if(phase!=='play')return;settingsOpen=!settingsOpen;if(typeof renderActions==='function')setTimeout(renderActions,0);const sp=document.getElementById('settings');sp.style.display=settingsOpen?'block':'none';if(settingsOpen){
-  sp.querySelector('h2').textContent=trText('⚙ SETTINGS'); sp.querySelector('p').innerHTML=isZh()?'战斗画面提示都可以自由开关。按 <b>K</b> 关闭。':'Visual combat feedback is optional. Press <b>K</b> to close.';mouseDownFire=false;if(document.pointerLockElement)document.exitPointerLock();refreshSettings();}}
+  sp.querySelector('h2').textContent=T('SETTINGS','设置'); sp.querySelector('p').innerHTML=isZh()?'战斗画面提示都可以自由开关。'+(isTouch()?'':'按 <b>K</b> 关闭。'):'Visual combat feedback is optional.'+(isTouch()?'':' Press <b>K</b> to close.');mouseDownFire=false;if(document.pointerLockElement)document.exitPointerLock();refreshSettings();}}
 function clearDamageNumbers(){while(damageNumbers.length){const d=damageNumbers.pop();d.el.remove();}}
 function bountyFly(amount,worldPos,boss){
   if(!gameSettings.combatFeedback||!camera||!worldPos)return;
@@ -4416,7 +4492,7 @@ function updateWarPacing(dt){
                         : quickMode ? T('SINK '+QUICK_KILL_GOAL+' ENEMY SHIPS','击沉 '+QUICK_KILL_GOAL+' 艘敌舰')
                         : T('DESTROY THE ENEMY HARBOR','摧毁敌方海港');
   const ns=document.getElementById('nextstep');
-  if(ns) ns.textContent=nextStepHint();
+  if(ns) ns.textContent=thumbWords(nextStepHint());
   if(ce){ const from=playerFocusPos(); let txt='';
     if(from){ let tgt=enemyHarbor?enemyHarbor.pos:null, lbl=T('ENEMY HARBOR','敌方海港');
       // On a ground theater the harbour is not the objective, so the needle must not point at it.
@@ -4880,6 +4956,9 @@ function touchCapable(){
   if(matchMedia('(pointer:coarse)').matches) return true;
   return navigator.maxTouchPoints>0 && !matchMedia('(pointer:fine)').matches;
 }
+// Following a finger past the edge of its button is a nicety: the browser refuses when the mouse is
+// locked or the finger is already up, and an error here used to stop the whole game.
+function holdPointer(el,id){ try{ el.setPointerCapture(id); }catch(e){} }
 function touchMark(){lastTouchInput=Date.now();document.body.classList.add('touch-ready');}
 function setKey(code,on){keys[code]=on?1:0;}
 function clearMoveKeys(){['KeyW','KeyA','KeyS','KeyD'].forEach(k=>setKey(k,0));}
@@ -4920,7 +4999,7 @@ function touchButtonLabel(act){
     if(onFoot)return playerShipLost?T('HARBOR','海港'):T('BOARD','登舰');
     return T('ASHORE','登岸');
   }
-  if(act==='bail')return piloting?T('BAIL','跳伞'):(playerShipLost?T('SHIP','换船'):'P');
+  if(act==='bail')return piloting?T('BAIL','跳伞'):(playerShipLost?T('SHIP','换船'):T('BAIL','跳伞'));
   if(act==='view')return fpv?T('CHASE','跟随'):T('VIEW','视角');
   const UTIL={shop:['SHOP','商店'],harbor:['HARBOR','海港'],build:['BUILD','建造'],map:['MAP','地图'],sonar:['SONAR','声呐'],mine:['MINE','布雷']};
   return UTIL[act]?T(UTIL[act][0],UTIL[act][1]):act.toUpperCase();
@@ -4930,9 +5009,10 @@ function refreshTouchControls(){
   document.querySelectorAll('#touchControls .tbtn').forEach(b=>{
     const act=b.dataset.act;b.textContent=touchButtonLabel(act);
     b.classList.toggle('on',(act==='view'&&fpv)||(act==='shop'&&shopOpen)||(act==='harbor'&&harborOpen)||(act==='build'&&buildOpen)||(act==='map'&&tacticalOpen)||(act==='menu'&&sysMenuOpen));
-    const deadHere=(act==='special'&&piloting&&(!piloting.plane.def.bomb));
+    const deadHere=(act==='special'&&piloting&&(!piloting.plane.def.bomb))||(act==='bail'&&!piloting&&!playerShipLost);   // nothing to bail out of
     b.style.visibility=deadHere?'hidden':'visible';
   });
+  const pad=document.getElementById('touchLook'); if(pad) pad.dataset.label=T('LOOK','滑动看四周');
   const hint=document.getElementById('touchHint');
   if(hint)hint.textContent=drivingTank?T('left stick drives · right pad aims','左摇杆开车 · 右侧区域瞄准'):piloting?T('left stick throttle/turn · right pad pitch/look','左摇杆油门/转向 · 右侧区域俯仰视角'):T('left stick moves · right pad aims','左摇杆移动 · 右侧区域瞄准');
 }
@@ -4989,19 +5069,19 @@ function initMobileControls(){
   if(touchCapable())document.body.classList.add('touch-ready');
   if(touchForced()==='1')document.body.classList.add('touch-forced');   // the CSS escape hatch existed but nothing ever set it, so ?touch=1 could not show the controls on a desktop
   const move=document.getElementById('touchMove'),look=document.getElementById('touchLook');
-  if(move)move.addEventListener('pointerdown',e=>{touchMark();touchMoveId=e.pointerId;move.setPointerCapture(e.pointerId);}, {passive:true});
+  if(move)move.addEventListener('pointerdown',e=>{touchMark();touchMoveId=e.pointerId;holdPointer(move,e.pointerId);}, {passive:true});
   if(move)move.addEventListener('pointermove',e=>{if(e.pointerId!==touchMoveId)return;touchMark();const r=move.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width*.38;
     touchMove.x=Math.max(-1,Math.min(1,(e.clientX-cx)/rad));touchMove.y=Math.max(-1,Math.min(1,(e.clientY-cy)/rad));applyTouchMove();
     const k=move.querySelector('.knob');if(k)k.style.transform=`translate(${touchMove.x*rad}px,${touchMove.y*rad}px)`;}, {passive:true});
   const moveEnd=e=>{if(e.pointerId===touchMoveId){touchMoveId=null;resetTouchMove();}};
   if(move){move.addEventListener('pointerup',moveEnd);move.addEventListener('pointercancel',moveEnd);move.addEventListener('lostpointercapture',moveEnd);}
-  if(look)look.addEventListener('pointerdown',e=>{touchMark();touchLookId=e.pointerId;look.setPointerCapture(e.pointerId);look._lx=e.clientX;look._ly=e.clientY;}, {passive:true});
+  if(look)look.addEventListener('pointerdown',e=>{touchMark();touchLookId=e.pointerId;holdPointer(look,e.pointerId);look._lx=e.clientX;look._ly=e.clientY;}, {passive:true});
   if(look)look.addEventListener('pointermove',e=>{if(e.pointerId!==touchLookId)return;touchMark();const dx=e.clientX-(look._lx||e.clientX),dy=e.clientY-(look._ly||e.clientY);look._lx=e.clientX;look._ly=e.clientY;
     camYaw.v-=dx*.0042;camPitch.v-=dy*.0042;camPitch.v=Math.max(-1.2,Math.min(1.2,camPitch.v));}, {passive:true});
   const lookEnd=e=>{if(e.pointerId===touchLookId)touchLookId=null;};
   if(look){look.addEventListener('pointerup',lookEnd);look.addEventListener('pointercancel',lookEnd);look.addEventListener('lostpointercapture',lookEnd);}
   document.querySelectorAll('#touchControls .tbtn').forEach(b=>{
-    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touchActionDown(b.dataset.act);}, {passive:false});
+    b.addEventListener('pointerdown',e=>{e.preventDefault();holdPointer(b,e.pointerId);touchActionDown(b.dataset.act);}, {passive:false});
     b.addEventListener('pointerup',e=>{e.preventDefault();touchActionUp(b.dataset.act);touchActionTap(b.dataset.act);refreshTouchControls();}, {passive:false});
     b.addEventListener('pointercancel',()=>touchActionUp(b.dataset.act));
   });
@@ -5063,7 +5143,7 @@ function theaterCardHTML(i){
     return '<div class="no" style="color:#ffd060">'+T('⚓ SANDBOX — always unlocked · campaign progress paused','⚓ 沙盒战场——永久解锁 · 不计入战役进度')+'</div>'+
       // a fresh captain has one theater unlocked, so the campaign map (and its nodes) never
       // renders — this button is then the ONLY way back out of a sandbox to the campaign.
-      '<button onclick="exitSandbox()" style="margin:7px 0 3px;padding:5px 13px;border-radius:7px;border:1px solid #6fa0c8;background:#16202b;color:#cfe0ee;font-size:12px;letter-spacing:1px;cursor:pointer">'+T('← Back to campaign','← 返回战役')+'</button>'+
+      '<button onclick="exitSandbox()" style="margin:7px 0 3px;padding:5px 13px;border-radius:7px;border:1px solid #6fa0c8;background:#16202b;color:#cfe0ee;font-size:var(--sm);letter-spacing:1px;cursor:pointer">'+T('← Back to campaign','← 返回战役')+'</button>'+
       '<div class="nm">☢ '+(sz?sz.name:M.name)+'</div>'+
       '<div class="th">'+(sz?sz.theme:M.theme)+'</div>'+
       '<div class="tags">'+
@@ -5110,7 +5190,7 @@ function buildCampaignPicker(){
     box.style.cssText='display:flex;flex-direction:column;align-items:center;padding:0 24px 4px;';
     ships.parentNode.insertBefore(box, ships);
     const sh=document.createElement('div'); sh.id='menuDivider'; sh.textContent=T('— CHOOSE YOUR COMMAND —','— 选择你的座舰 —');
-    sh.style.cssText='width:100%;text-align:center;color:#6fa0c8;font-size:12px;letter-spacing:3px;margin:12px 0 6px;';
+    sh.style.cssText='width:100%;text-align:center;color:#6fa0c8;font-size:var(--sm);letter-spacing:3px;margin:12px 0 6px;';
     ships.parentNode.insertBefore(sh, ships);
   }
   box.innerHTML='';
@@ -5182,10 +5262,10 @@ function buildCampaignPicker(){
     // (campaign operation 1) told nobody which was which.
     const edge=M.training?(sel?'#7fd0a0':'#4b8a68'):(sel?'#ffd060':'#3a3020');
     const fill=M.training?(sel?'#16301f':'#101d17'):(sel?'#2a2212':'#141b22');
-    c.style.cssText='width:164px;padding:9px;border-radius:9px;font-size:11px;transition:.15s;cursor:pointer;border:1px solid '+edge+';background:'+fill+';';
+    c.style.cssText='width:164px;padding:9px;border-radius:9px;font-size:var(--sm);transition:.15s;cursor:pointer;border:1px solid '+edge+';background:'+fill+';';
     { const sz=isZh()&&typeof SANDBOX_ZH!=='undefined'&&SANDBOX_ZH[M.name];
-    c.innerHTML='<div style="color:'+(M.training?'#a6f2c3':'#ffe6a0')+';font-weight:700;font-size:13px">'+(M.training?'🎓':'☢')+' '+(sz?sz.name:M.name)+'</div>'+
-      (M.training?'<div style="color:#7fd0a0;font-size:10px;letter-spacing:1.5px;margin-top:3px">'+T('★ THE TUTORIAL — START HERE','★ 新手教程——从这里开始')+'</div>':'')+
+    c.innerHTML='<div style="color:'+(M.training?'#a6f2c3':'#ffe6a0')+';font-weight:700;font-size:var(--sm)">'+(M.training?'🎓':'☢')+' '+(sz?sz.name:M.name)+'</div>'+
+      (M.training?'<div style="color:#7fd0a0;font-size:var(--sm);letter-spacing:1.5px;margin-top:3px">'+T('★ THE TUTORIAL — START HERE','★ 新手教程——从这里开始')+'</div>':'')+
       '<div style="color:#9fb1bd;margin-top:4px;line-height:1.4">'+(sz?sz.theme:M.theme)+'</div>'; }
     c.onclick=()=>{ currentSandboxIdx = currentSandboxIdx===i ? -1 : i; buildCampaignPicker(); };   // click the selected one again to deselect
 
@@ -5197,7 +5277,7 @@ function buildCampaignPicker(){
     const mRow=document.createElement('div');
     mRow.style.cssText='display:flex;flex-wrap:wrap;gap:10px;justify-content:center;';
     if(!(career.credits||0)){ const hint=document.createElement('div');
-      hint.style.cssText='width:100%;text-align:center;color:#7d8a97;font-size:12px;margin:6px 0 12px;letter-spacing:.5px;';
+      hint.style.cssText='width:100%;text-align:center;color:#7d8a97;font-size:var(--sm);margin:6px 0 12px;letter-spacing:.5px;';
       hint.textContent=T('Win a theater to earn credits — blueprints are permanent once bought.',
                          '打完一个战区就有信用可用——蓝图买下来是永久的。');
       box.appendChild(hint); }
@@ -5205,11 +5285,11 @@ function buildCampaignPicker(){
   MARKET_CATALOG.forEach(item=>{
     const def=marketDef(item), key=marketKey(item.cat,item.id), owned=ownsMarketItem(item.cat,item.id), unlocked=mapsUnlocked()>=unlockLevel(item.level);
     const c=document.createElement('div');
-    c.style.cssText='width:196px;padding:9px;border-radius:9px;font-size:11px;transition:.15s;cursor:'+(owned||!unlocked?'default':'pointer')+
+    c.style.cssText='width:196px;padding:9px;border-radius:9px;font-size:var(--sm);transition:.15s;cursor:'+(owned||!unlocked?'default':'pointer')+
       ';border:1px solid '+(owned?'#5ecb91':unlocked?'#7d5cc8':'#342b48')+';background:'+(owned?'#10251b':unlocked?'#19152a':'#111721')+';opacity:'+(unlocked?1:.55)+';';
     { const mz=isZh()&&typeof MARKET_ZH!=='undefined'?MARKET_ZH[key]:null, tz=isZh()&&typeof MARKET_ZH!=='undefined'?(MARKET_ZH.TAGS||{})[item.tag]:null;
     c.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><span style="color:#e4d6ff;font-weight:700">'+(owned?'✓ ':'')+trName(def.name||item.id)+'</span><span style="color:#ffd060">'+(owned?T('OWNED','已拥有'):unlocked?'◈'+item.cost:'L'+item.level)+'</span></div>'+
-      '<div style="color:#9b86d0;margin-top:3px;font-size:10px;letter-spacing:1px">'+(tz||item.tag)+'</div>'+
+      '<div style="color:#9b86d0;margin-top:3px;font-size:var(--sm);letter-spacing:1px">'+(tz||item.tag)+'</div>'+
       '<div style="color:#9fb1bd;margin-top:5px;line-height:1.4">'+((mz&&mz.desc)||item.desc)+'</div>'; }
     if(unlocked&&!owned)c.onclick=()=>buyCampaignMarketItem(key);
     mRow.appendChild(c);
@@ -5233,7 +5313,7 @@ function renderDiffRow(){
     const sel=k===difficulty;
     const b=document.createElement('button');
     b.textContent=names[k];
-    b.style.cssText='padding:7px 18px;font-size:13px;letter-spacing:1px;border-radius:8px;cursor:pointer;transition:.15s;'+
+    b.style.cssText='padding:7px 18px;font-size:var(--sm);letter-spacing:1px;border-radius:8px;cursor:pointer;transition:.15s;'+
       'border:1px solid '+(sel?'#5fd0ff':'#21384e')+';background:'+(sel?'#13283a':'#0e1a26')+';color:'+(sel?'#cfe6fb':'#7e93a8')+
       (sel?';box-shadow:0 0 10px rgba(95,208,255,.3)':'');
     b.onclick=()=>setDifficulty(k);
@@ -5241,7 +5321,7 @@ function renderDiffRow(){
   });
   dr.appendChild(row);
   const d=document.createElement('div'); d.textContent=descs[difficulty];
-  d.style.cssText='font-size:11px;color:#5f7a90;'; dr.appendChild(d);
+  d.style.cssText='font-size:var(--sm);color:#5f7a90;'; dr.appendChild(d);
   // settings live behind a gear so the first screen stays short — in the bridge that gear is in
   // the top bar, and two doors to the same panel a couple of inches apart is worse than one.
   if(!document.getElementById('brTop')){
@@ -5256,14 +5336,14 @@ function renderSettingsRow(){
   const sr=document.getElementById('setRow'); if(!sr) return;
   sr.innerHTML='';
   const vol=document.createElement('label');
-  vol.style.cssText='display:flex;align-items:center;gap:7px;font-size:12px;color:#7e93a8;';
+  vol.style.cssText='display:flex;align-items:center;gap:7px;font-size:var(--sm);color:#7e93a8;';
   const vt=document.createElement('span'); vt.textContent='🔊 '+T('Volume','音量'); vol.appendChild(vt);
   const range=document.createElement('input'); range.type='range'; range.min='0'; range.max='100';
   range.value=String(Math.round(SETTINGS.volume*100)); range.style.width='96px';
   range.oninput=()=>{ SETTINGS.volume=range.value/100; sfxResume(); applyVolume(); saveSettings(); };
   vol.appendChild(range); sr.appendChild(vol);
   const chip=(text,on,cb)=>{ const b=document.createElement('button'); b.textContent=(on?'✓ ':'')+text;
-    b.style.cssText='padding:5px 13px;font-size:12px;border-radius:7px;cursor:pointer;transition:.12s;'+
+    b.style.cssText='padding:5px 13px;font-size:var(--sm);border-radius:7px;cursor:pointer;transition:.12s;'+
       'border:1px solid '+(on?'#5fd0ff':'#21384e')+';background:'+(on?'#13283a':'#0e1a26')+';color:'+(on?'#cfe6fb':'#7e93a8');
     b.onclick=cb; sr.appendChild(b); };
   chip(T('Simple HUD','精简界面'), simpleHudOn(), ()=>{ SETTINGS.simpleHud=!simpleHudOn(); saveSettings(); applySimpleHud(); renderSettingsRow(); });
@@ -5317,7 +5397,7 @@ function storyOverlay(){
     o.innerHTML='<div id="storyPanel" style="max-width:690px;width:100%;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#0e1a24,#0a121a);border:1px solid #26425c;border-radius:14px;box-shadow:0 24px 90px rgba(0,0,0,.65);padding:26px 30px 24px;">'+
       '<div id="storyTitle" style="color:#ffd060;letter-spacing:3px;font-size:14px;text-align:center;margin-bottom:16px"></div>'+
       '<div id="storyBody" style="color:#cfe0ee;font-size:14px;line-height:1.75"></div>'+
-      '<div style="text-align:center;margin-top:22px"><button id="storyBtn" style="cursor:pointer;background:#13283a;color:#cfe6fb;border:1px solid #3579a8;border-radius:8px;padding:9px 26px;font-size:13px;letter-spacing:2px">CONTINUE</button></div>'+
+      '<div style="text-align:center;margin-top:22px"><button id="storyBtn" style="cursor:pointer;background:#13283a;color:#cfe6fb;border:1px solid #3579a8;border-radius:8px;padding:9px 26px;font-size:var(--sm);letter-spacing:2px">CONTINUE</button></div>'+
     '</div>';
     document.body.appendChild(o);
   }
@@ -5339,13 +5419,13 @@ function buildAlmanac(){
   const card=k=>{ const s=SHIPS[k];
     return '<div style="margin-top:14px;padding:12px 14px;background:rgba(255,255,255,0.02);border:1px solid #1c3145;border-radius:8px">'+
       '<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px">'+
-        '<span style="color:#ffd060;font-size:13px;letter-spacing:1px">'+trName(s.name)+'</span>'+
-        '<span style="color:#5f7a90;font-size:11px">'+trName(s.cls)+'</span></div>'+
-      '<div style="margin-top:4px;color:#7e93a8;font-size:11px">'+trText('Length')+' '+s.len+'m · '+trText('Hull')+' '+s.hp+' HP · '+Math.round(s.mounts*1.5)+' '+trText('mounts')+' · '+trText(s.kind==='carrier'?'Flat-top':s.kind==='sub'?'Submersible':'Surface')+'</div>'+
-      '<div style="margin-top:6px;font-size:13px;line-height:1.6;color:#cfe0ee">'+catTr(typeof SHIPS_ZH!=='undefined'?SHIPS_ZH:null,k,'desc',s.desc||'')+'</div></div>'; };
-  let html='<div style="color:#9fc6e8;font-size:12px;text-align:center;margin-bottom:4px">'+keys.length+' '+trText('hulls in commission — browse the fleet')+'</div>';
-  if(legendary.length){ html+='<div style="margin-top:16px;text-align:center;color:#ff9a6a;letter-spacing:2px;font-size:11px">'+trText('⚓ LEGENDARY FLAGSHIPS')+'</div>'+legendary.map(card).join(''); }
-  html+='<div style="margin-top:'+(legendary.length?20:14)+'px;text-align:center;color:#8fb8d8;letter-spacing:2px;font-size:11px">'+trText('STANDARD FLEET')+'</div>'+standard.map(card).join('');
+        '<span style="color:#ffd060;font-size:var(--sm);letter-spacing:1px">'+trName(s.name)+'</span>'+
+        '<span style="color:#5f7a90;font-size:var(--sm)">'+trName(s.cls)+'</span></div>'+
+      '<div style="margin-top:4px;color:#7e93a8;font-size:var(--sm)">'+trText('Length')+' '+s.len+'m · '+trText('Hull')+' '+s.hp+' HP · '+Math.round(s.mounts*1.5)+' '+trText('mounts')+' · '+trText(s.kind==='carrier'?'Flat-top':s.kind==='sub'?'Submersible':'Surface')+'</div>'+
+      '<div style="margin-top:6px;font-size:var(--sm);line-height:1.6;color:#cfe0ee">'+catTr(typeof SHIPS_ZH!=='undefined'?SHIPS_ZH:null,k,'desc',s.desc||'')+'</div></div>'; };
+  let html='<div style="color:#9fc6e8;font-size:var(--sm);text-align:center;margin-bottom:4px">'+keys.length+' '+trText('hulls in commission — browse the fleet')+'</div>';
+  if(legendary.length){ html+='<div style="margin-top:16px;text-align:center;color:#ff9a6a;letter-spacing:2px;font-size:var(--sm)">'+trText('⚓ LEGENDARY FLAGSHIPS')+'</div>'+legendary.map(card).join(''); }
+  html+='<div style="margin-top:'+(legendary.length?20:14)+'px;text-align:center;color:#8fb8d8;letter-spacing:2px;font-size:var(--sm)">'+trText('STANDARD FLEET')+'</div>'+standard.map(card).join('');
   showStory('📖 SHIP ALMANAC', html, 'CLOSE');
 }
 function showWarLog(){
@@ -5354,7 +5434,7 @@ function showWarLog(){
   const loreBeat=i=>(isZh()&&typeof LORE_ZH_BEATS!=='undefined'&&LORE_ZH_BEATS[i])?LORE_ZH_BEATS[i]:LORE.beats[i];
   let html='<div style="font-style:italic;color:#9fc6e8;margin-bottom:8px">'+loreIntro+'</div>';
   if(beaten<=0){ html+='<div style="color:#7e93a8;text-align:center;margin-top:14px">'+trText('— Your chronicle is unwritten. Win a theater to begin. —')+'</div>'; }
-  for(let i=0;i<beaten;i++){ html+='<div style="margin-top:18px;padding-top:14px;border-top:1px solid #1c3145"><div style="color:#ffd060;font-size:12px;letter-spacing:2px;margin-bottom:6px">'+(i+1)+'. '+(isZh()?campaignName(i):CAMPAIGN[i].name.toUpperCase())+'</div><div>'+loreBeat(i)+'</div></div>'; }
+  for(let i=0;i<beaten;i++){ html+='<div style="margin-top:18px;padding-top:14px;border-top:1px solid #1c3145"><div style="color:#ffd060;font-size:var(--sm);letter-spacing:2px;margin-bottom:6px">'+(i+1)+'. '+(isZh()?campaignName(i):CAMPAIGN[i].name.toUpperCase())+'</div><div>'+loreBeat(i)+'</div></div>'; }
   if(career.completed) html+='<div style="text-align:center;color:#8ff0b4;margin-top:20px;letter-spacing:3px">'+trText('— THE END —')+'</div>';
   showStory('⚓ WAR LOG', html, 'CLOSE');
 }
@@ -5378,13 +5458,13 @@ function mpPanel(){
     o.innerHTML='<div style="max-width:640px;width:100%;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#0e1a24,#0a121a);border:1px solid #26425c;border-radius:14px;box-shadow:0 24px 90px rgba(0,0,0,.65);padding:24px 28px;">'+
       '<div style="color:#ffd060;letter-spacing:3px;font-size:14px;text-align:center;margin-bottom:14px">'+trText('🌐 MULTIPLAYER')+'</div>'+
       '<div style="display:flex;gap:8px;margin-bottom:10px">'+
-        '<input id="mpUrl" style="flex:2;background:#0e1922;border:1px solid #21384e;color:#cfe6fb;padding:8px;border-radius:6px;font-size:12px" placeholder='+JSON.stringify(trText("relay URL"))+'>'+
-        '<input id="mpName" style="flex:1;background:#0e1922;border:1px solid #21384e;color:#cfe6fb;padding:8px;border-radius:6px;font-size:12px" placeholder='+JSON.stringify(trText("Captain name"))+' maxlength="18">'+
+        '<input id="mpUrl" style="flex:2;background:#0e1922;border:1px solid #21384e;color:#cfe6fb;padding:8px;border-radius:6px;font-size:var(--sm)" placeholder='+JSON.stringify(trText("relay URL"))+'>'+
+        '<input id="mpName" style="flex:1;background:#0e1922;border:1px solid #21384e;color:#cfe6fb;padding:8px;border-radius:6px;font-size:var(--sm)" placeholder='+JSON.stringify(trText("Captain name"))+' maxlength="18">'+
       '</div>'+
-      '<div style="text-align:center;margin-bottom:12px"><button id="mpConnectBtn" style="cursor:pointer;background:#13283a;color:#cfe6fb;border:1px solid #3579a8;border-radius:8px;padding:8px 22px;font-size:12px;letter-spacing:2px">'+trText('CONNECT')+'</button></div>'+
-      '<div id="mpStatus" style="text-align:center;color:#7e93a8;font-size:11px;margin-bottom:10px"></div>'+
+      '<div style="text-align:center;margin-bottom:12px"><button id="mpConnectBtn" style="cursor:pointer;background:#13283a;color:#cfe6fb;border:1px solid #3579a8;border-radius:8px;padding:8px 22px;font-size:var(--sm);letter-spacing:2px">'+trText('CONNECT')+'</button></div>'+
+      '<div id="mpStatus" style="text-align:center;color:#7e93a8;font-size:var(--sm);margin-bottom:10px"></div>'+
       '<div id="mpServerList"></div>'+
-      '<div style="text-align:center;margin-top:18px"><button id="mpCloseBtn" style="cursor:pointer;background:#1a1a1a;color:#cfe6fb;border:1px solid #333;border-radius:8px;padding:8px 22px;font-size:12px;letter-spacing:2px">'+trText('CLOSE')+'</button></div>'+
+      '<div style="text-align:center;margin-top:18px"><button id="mpCloseBtn" style="cursor:pointer;background:#1a1a1a;color:#cfe6fb;border:1px solid #333;border-radius:8px;padding:8px 22px;font-size:var(--sm);letter-spacing:2px">'+trText('CLOSE')+'</button></div>'+
     '</div>';
     document.body.appendChild(o);
     o.querySelector('#mpConnectBtn').onclick=()=>{
@@ -5411,12 +5491,12 @@ function mpRenderPanel(){
   if(!MP.connected) return;
   MP.servers.forEach(s=>{
     const row=document.createElement('div');
-    row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:6px;background:rgba(255,255,255,0.02);border:1px solid #1c3145;border-radius:8px;font-size:12px;color:#cfe0ee';
+    row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:6px;background:rgba(255,255,255,0.02);border:1px solid #1c3145;border-radius:8px;font-size:var(--sm);color:#cfe0ee';
     row.innerHTML='<span>'+esc(s.name)+' <span style="color:#5f7a90">('+(s.players|0)+'/'+(s.maxPlayers|0)+')</span></span>';
     const btns=document.createElement('span');
     ['blue','red'].forEach(side=>{
       const b=document.createElement('button'); b.textContent=side==='blue'?T('BLUE','蓝方'):T('RED','红方');
-      b.style.cssText='cursor:pointer;margin-left:6px;background:'+(side==='blue'?'#1c3a5e':'#5e1c1c')+';color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:11px;letter-spacing:1px';
+      b.style.cssText='cursor:pointer;margin-left:6px;background:'+(side==='blue'?'#1c3a5e':'#5e1c1c')+';color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:var(--sm);letter-spacing:1px';
       b.onclick=()=>mpJoinRoom(s.name,side,'destroyer');
       btns.appendChild(b);
     });
@@ -5595,12 +5675,12 @@ function buildFirstRun(){
   if(!fr){ fr=document.createElement('div'); fr.id='firstrun'; menu.insertBefore(fr, menu.firstChild); }
   const beat=(art,n,t,d)=>'<div class="beat">'+FR_ART[art]+'<div class="btx"><div class="bn">'+n+
     '</div><div class="bt">'+t+'</div><div class="bd">'+d+'</div></div></div>';
-  fr.innerHTML='<div class="fwm">IRON TIDE</div>'+
+  fr.innerHTML='<div class="fwm">'+T('IRON TIDE','钢铁怒潮')+'</div>'+
     '<div class="pitch">'+T('Sail a warship. <em>Bolt on more guns.</em> Flatten their harbour.',
                             '开一艘军舰，<em>把炮一门门装满</em>，把敌人的港口炸平。')+'</div>'+
     '<div class="psub">'+T('Free in your browser · no download, no account','浏览器里直接玩 · 不用下载、不用注册')+'</div>'+
     '<div class="beats">'+
-      beat('sail','01',T('Steer','开船'),T('Hold W. Your cannons aim and fire on their own.','按住 W。船上的炮会自己瞄准开火。'))+
+      beat('sail','01',T('Steer','开船'),thumbWords(T('Hold W. Your cannons aim and fire on their own.','按住 W，船上的炮会自己瞄准开火。')))+
       beat('gun','02',T('Get paid, buy guns','拿赏金，买炮'),T('Every ship you sink pays. Bolt what you buy onto the deck.','每击沉一条船都有钱拿，买来的炮装在甲板上。'))+
       beat('isle','03',T('Take the sea','把海拿下来'),T(CAMPAIGN.length+' theaters, island by island, to their flagship.',CAMPAIGN.length+' 个战区，一座岛一座岛打到他们的旗舰。'))+
     '</div>'+
@@ -5626,7 +5706,7 @@ function layoutBridge(){
   let top=document.getElementById('brTop');
   if(!top){
     top=document.createElement('div'); top.id='brTop';
-    top.innerHTML='<div class="bwm">IRON TIDE</div>';
+    top.innerHTML='<div class="bwm">'+T('IRON TIDE','钢铁怒潮')+'</div>';
     const body=document.createElement('div'); body.id='brBody';
     const left=document.createElement('div'); left.id='brLeft';
     const right=document.createElement('div'); right.id='brRight';
@@ -5681,7 +5761,7 @@ function buildMenu(){
   const menu=document.getElementById('menu');
   if(menu && !window.Sushi && !document.getElementById('langBtn')){   // on the site both of these are in its bar
     const b=document.createElement('button'); b.id='langBtn';
-    b.style.cssText='position:absolute;top:14px;right:16px;z-index:21;padding:7px 14px;font-size:13px;letter-spacing:1px;'+
+    b.style.cssText='position:absolute;top:14px;right:16px;z-index:21;padding:7px 14px;font-size:var(--sm);letter-spacing:1px;'+
       'background:#12202e;border:1px solid #2a4660;color:#cfe6fb;border-radius:8px;cursor:pointer;';
     b.onclick=()=>setLang(isZh()?'en':'zh');
     menu.appendChild(b);
@@ -5690,7 +5770,7 @@ function buildMenu(){
   // Sushi ID: sign in without leaving the game (it used to be home-page only)
   if(menu && !window.Sushi && !document.getElementById('sidBtn')){
     const b=document.createElement('button'); b.id='sidBtn';
-    b.style.cssText='position:absolute;top:14px;z-index:21;padding:7px 12px;font-size:13px;letter-spacing:.5px;max-width:200px;'+
+    b.style.cssText='position:absolute;top:14px;z-index:21;padding:7px 12px;font-size:var(--sm);letter-spacing:.5px;max-width:200px;'+
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#1d1a14;border:1px solid #5a4630;color:#ffd9b0;border-radius:8px;cursor:pointer;';
     b.onclick=()=>sidOpen('login');
     menu.appendChild(b);
@@ -5717,7 +5797,7 @@ function buildMenu(){
   const sub=document.querySelector('#menu .sub');
   let cdiv=document.getElementById('career');
   if(sub && !cdiv){ cdiv=document.createElement('div'); cdiv.id='career';
-    cdiv.style.cssText='text-align:center;margin:-8px 0 14px;font-size:12px;color:#7e93a8;letter-spacing:1px;';
+    cdiv.style.cssText='text-align:center;margin:-8px 0 14px;font-size:var(--sm);color:#7e93a8;letter-spacing:1px;';
     sub.after(cdiv); }
   if(cdiv){
     const hasRecord=career.wins+career.losses>0;
@@ -5739,7 +5819,7 @@ function buildMenu(){
     // icon and label are separate so the bridge can drop to icons only — six labelled pills plus
     // a language button do not fit one row in English, and a wrapped nav strip eats the chart.
     const pill=(id,ico,label,colour,edge,keep)=>'<span id="'+id+'" title="'+label+
-      '" style="cursor:pointer;color:'+colour+';font-size:11px;letter-spacing:2px;border:1px solid '+edge+
+      '" style="cursor:pointer;color:'+colour+';font-size:var(--sm);letter-spacing:2px;border:1px solid '+edge+
       ';border-radius:20px;padding:5px 15px;margin:0 4px;white-space:nowrap"><b class="pi">'+ico+
       '</b><span class="pl'+(keep?' keep':'')+'"> '+label+'</span></span>';
     nav.innerHTML=
@@ -5798,13 +5878,13 @@ function buildMenu(){
     const bar=(v,mx)=>`<div class="bar"><i style="width:${Math.round(v/mx*100)}%"></i></div>`;
     const rec = id==='destroyer' && career.wins+career.losses===0;   // point brand-new captains at the all-rounder
     if(rec) div.style.borderColor='#7fd0a0';
-    div.innerHTML=`<h3>${catTr(typeof SHIPS_ZH!=='undefined'?SHIPS_ZH:null,id,'name',s.name)}${rec?`<span style="float:right;font-size:10px;color:#7fd0a0;letter-spacing:1px;padding-top:5px">${T('DEFAULT','默认')}</span>`:''}</h3><div class="cls">${catTr(typeof SHIPS_ZH!=='undefined'?SHIPS_ZH:null,id,'cls',s.cls)}</div><p>${catTr(typeof SHIPS_ZH!=='undefined'?SHIPS_ZH:null,id,'desc',s.desc)}</p>
+    div.innerHTML=`<h3>${catTr(typeof SHIPS_ZH!=='undefined'?SHIPS_ZH:null,id,'name',s.name)}${rec?`<span style="float:right;font-size:var(--sm);color:#7fd0a0;letter-spacing:1px;padding-top:5px">${T('DEFAULT','默认')}</span>`:''}</h3><div class="cls">${catTr(typeof SHIPS_ZH!=='undefined'?SHIPS_ZH:null,id,'cls',s.cls)}</div><p>${catTr(typeof SHIPS_ZH!=='undefined'?SHIPS_ZH:null,id,'desc',s.desc)}</p>
       <div class="stats">
         <div class="row"><span>${T('Hull','船体')}</span>${bar(s.hp,700)}</div>
         <div class="row"><span>${T('Size','尺寸')}</span>${bar(s.len,100)}</div>
         <div class="row"><span>${T('Mounts','炮位')}</span>${bar(s.mounts,15)}</div>
       </div>
-      ${career.wins+career.losses===0?`<div style="margin-top:9px;text-align:center;color:#7fd0a0;font-size:11px;letter-spacing:1px">${T('⚓ CLICK TO CHOOSE THIS HULL','⚓ 点这张卡选这条船')}</div>`:''}`;
+      ${career.wins+career.losses===0?`<div style="margin-top:9px;text-align:center;color:#7fd0a0;font-size:var(--sm);letter-spacing:1px">${T('⚓ CLICK TO CHOOSE THIS HULL','⚓ 点这张卡选这条船')}</div>`:''}`;
     // Clicking a card starts the battle immediately — no separate launch button, because
     // the fastest way in is one click. It just has to SAY so: without the line above, a
     // first-time captain reads three cards as things to compare and starts three wars
@@ -7651,11 +7731,11 @@ const SHOP_HIDE_COST={guns:1400,planes:2200,tanks:2200,arms:9999,defense:2200}; 
 function buildShopUI(){
   const list=document.getElementById('shopList'); if(!list) return; list.innerHTML='';
   const TABS=[
-    { key:'guns',    label:T('🔫 Guns','🔫 火炮') },
-    { key:'planes',  label:T('✈️ Aircraft','✈️ 飞机') },
-    { key:'tanks',   label:T('🛞 Tanks','🛞 坦克') },
-    { key:'arms',    label:T('🔫 Small Arms','🔫 枪械') },
-    { key:'defense', label:T('🏗️ Defenses','🏗️ 防御') },
+    { key:'guns',    label:T('Guns','火炮') },
+    { key:'planes',  label:T('Aircraft','飞机') },
+    { key:'tanks',   label:T('Tanks','坦克') },
+    { key:'arms',    label:T('Small Arms','枪械') },
+    { key:'defense', label:T('Defenses','防御') },
   ];
   const bar=document.createElement('div'); bar.id='shopTabs'; list.appendChild(bar);
   TABS.forEach(tb=>{ const b=document.createElement('button'); b.className='stab'+(shopTab===tb.key?' on':'');
@@ -7749,7 +7829,7 @@ function describe(w){
   const strongest=strongestPlaced();
   if(strongest && strongest.def!==w){
     const dA=w.dmg>strongest.def.dmg?'↑':w.dmg<strongest.def.dmg?'↓':'≈', rA=(1/w.cd)>(1/strongest.def.cd)?'↑':(1/w.cd)<(1/strongest.def.cd)?'↓':'≈';
-    cmp=`<br><span style="color:#6b7d92;font-size:11px">${T('vs your best gun — dmg','对比你最强的炮——伤害')} ${dA} · ${T('rate','射速')} ${rA}</span>`;
+    cmp=`<br><span style="color:#6b7d92;font-size:var(--sm)">${T('vs your best gun — dmg','对比你最强的炮——伤害')} ${dA} · ${T('rate','射速')} ${rA}</span>`;
   }
   // Reach is the whole point of a guided round and it was invisible in here — a Missile Launcher
   // stops at 320 m, a Tomahawk carries 720 and a Kh-35 a thousand, and nothing on the card said so.
@@ -8324,7 +8404,7 @@ function toggleMan(){
   if(dtk){ mountTank(dtk); return; }
   const tu=nearestTurret();
   if(tu){ manning=tu; camPitch.v=0.15; updateMode();
-    const cv=document.getElementById('c'); if(document.pointerLockElement!==cv) try{const _pl=cv.requestPointerLock(); if(_pl&&_pl.catch)_pl.catch(()=>{});}catch(e){} return; }
+    const cv=document.getElementById('c'); if(document.pointerLockElement!==cv&&!isTouch()) try{const _pl=cv.requestPointerLock(); if(_pl&&_pl.catch)_pl.catch(()=>{});}catch(e){} return; }
   const pa=nearestPlane();
   if(pa){ flyPlane(pa); return; }
   flashPrompt(T('Walk up to a tank, turret, or plane to operate it','走到坦克、炮塔或飞机旁边才能操作它'));
@@ -8498,7 +8578,7 @@ function flyPlane(pa){
   piloting.taxiYaw=parkedYaw; piloting.deckLocal=player.build.group.worldToLocal(piloting.pos.clone());
   camYaw.v=(player.heading||0)+parkedYaw; camPitch.v=0.05; warRecord('flew');
   if(pa.def.uav) fpv=true;
-  const cv=document.getElementById('c'); if(document.pointerLockElement!==cv) try{const _pl=cv.requestPointerLock(); if(_pl&&_pl.catch)_pl.catch(()=>{});}catch(e){}
+  const cv=document.getElementById('c'); if(document.pointerLockElement!==cv&&!isTouch()) try{const _pl=cv.requestPointerLock(); if(_pl&&_pl.catch)_pl.catch(()=>{});}catch(e){}
   flashPrompt(T('Takeoff roll…','滑跑起飞中……')); updateMode();
   startPlaneTutorial();
 }
@@ -10573,10 +10653,10 @@ function installHint(){ return (typeof TOUCH!=='undefined'&&TOUCH)
 // Same idea for the steady-state helm hint: on a phone the keys named here do not exist,
 // and this is the line a player stares at for most of the battle.
 function steerHint(){ return (typeof TOUCH!=='undefined'&&TOUCH)
-  ? T('Steering — left stick steers · right pad aims','掌舵中 — 左摇杆操舵 · 右侧触控板瞄准')
+  ? T('Left stick sails · slide in the right box to look','左摇杆开船 · 在右边方框里滑动看四周')
   : T('Steering — W/S throttle · A/D rudder','掌舵中 — W/S 油门 · A/D 转舵'); }
 function helmExitHint(){ return (typeof TOUCH!=='undefined'&&TOUCH)
-  ? T('   ·   tap View   ·   tap Exit to step away','   ·   点 View 换视角   ·   点 Exit 离开舵位')
+  ? ''
   : T('   ·   T view   ·   E to step away','   ·   T 视角   ·   E 离开舵位'); }
 // Only deliberate feedback (kind 'ok'/'bad' — bought it, cannot afford it, no free mount)
 // mirrors into the armory. Kindless prompts are ambient combat chatter — fires, turret hits,
@@ -10592,8 +10672,8 @@ function updateBanners(dt){
   if(!_bannerQueue.length) return;
   const b=_bannerQueue.shift();
   el.querySelector('.bc-title').textContent=b.title;
-  el.querySelector('.bc-sub').innerHTML=b.sub;   // b.sub is always built from our own campaign/flavor strings, never user input
-  el.querySelector('.bc-hint').textContent=T('click or press any key to skip','点击或按任意键跳过');
+  el.querySelector('.bc-sub').innerHTML=thumbWords(b.sub);   // b.sub is always built from our own campaign/flavor strings, never user input
+  el.querySelector('.bc-hint').textContent=isTouch()?T('tap to skip','点一下跳过'):T('click or press any key to skip','点击或按任意键跳过');
   el.className='show '+b.tone;
   _bannerT=b.dur;
 }
@@ -10612,6 +10692,21 @@ function playerFocusPos(){   // wherever the player currently IS — plane, tank
   return (player&&player.pos)||null;
 }
 const isTouch=()=>typeof TOUCH!=='undefined'&&TOUCH;   // phones get button names, desktops get key names
+// Most of the game's advice names a key. On a phone the same sentence names the button that does
+// it, in the words that button wears right now, so there is one set of sentences, not two.
+const KEY_THUMB={E:'action',G:'board',P:'bail',TAB:'shop',H:'harbor',B:'build',N:'map',V:'mine',R:'sonar',F:'special',C:'special',T:'view',SPACE:'special'};
+function thumbName(key){ const k=key.toUpperCase(); return touchButtonLabel(k==='R'&&drivingTank?'special':KEY_THUMB[k]); }
+function thumbWords(s){
+  if(!isTouch()||!s) return s;
+  return isZh()
+    ? s.replace(/按住 ?W( 键)? ?/g,'往上推左摇杆').replace(/按 ?S (?=减速)/g,'往下拉').replace(/W\/S/g,'左摇杆上下').replace(/A\/D/g,'左摇杆左右')
+       .replace(/动一动鼠标|移动鼠标/g,'手指在右边方框里滑').replace(/鼠标/g,'右边方框')
+       .replace(/按 ?(Tab|空格|Space|[EGPHBNVRFCT])(?![A-Za-z])( 键)? ?/g,(m,k)=>'点「'+thumbName(k==='空格'?'SPACE':k)+'」')
+    : s.replace(/([Hh])old W\b/g,(m,h)=>(h==='H'?'P':'p')+'ush the left stick up').replace(/\bW\/S\b/g,'left stick up/down').replace(/\bA\/D\b/g,'left stick sideways')
+       .replace(/([Mm])ove the mouse/g,(m,h)=>(h==='M'?'S':'s')+'lide a finger in the right box').replace(/\bmouse\b/gi,'right box')
+       .replace(/\b([Pp])ress (Tab|Space|[EGPHBNVRFCT])\b/g,(m,h,k)=>(h==='P'?'T':'t')+'ap '+thumbName(k))
+       .replace(/\bTab (?=spends)/g,()=>thumbName('TAB')+' ');
+}
 // the prompt used +18 while toggleFoot demanded +14: a four-metre ring where the game told you
 // to press G and G refused. One radius now answers both questions.
 function boardRange(){ return (player&&player.build?player.build.halfLen:20)+16; }
@@ -10669,7 +10764,7 @@ function updatePrompt(dt){
     else if(placed.length>=player.def.mounts) msg=T('Gun limit reached ('+placed.length+'/'+player.def.mounts+') — a bigger ship mounts more','火炮已装满（'+placed.length+'/'+player.def.mounts+'）——更大的船能装更多炮');
     else msg= selectedWeapon? T('Press F to install '+WEAPONS[selectedWeapon].name+' ($'+priceOf(WEAPONS[selectedWeapon].cost)+')  ['+placed.length+'/'+player.def.mounts+' guns]   ·   Esc to put it back   ·   H: harbor upgrades','按 F 安装 '+trName(WEAPONS[selectedWeapon].name)+'（$'+priceOf(WEAPONS[selectedWeapon].cost)+'）  [火炮 '+placed.length+'/'+player.def.mounts+']   ·   Esc 放回   ·   H 海港升级') : T('Pick a weapon in the Armory (Tab) · H for harbor upgrades','按 Tab 打开军械库选一门炮 · 按 H 升级海港');
   } else if(manning){ msg=T('Fire: Left Click   ·   T view   ·   E to leave turret','开火：鼠标左键   ·   T 视角   ·   E 离开炮位'); }
-  el.style.display=msg?'block':'none'; el.textContent=trText(msg);
+  el.style.display=msg?'block':'none'; el.textContent=thumbWords(trText(msg));
 }
 function critStatus(){
   let extra='';
@@ -11017,8 +11112,8 @@ function renderSysMenu(){
   const m=document.getElementById('sysMenu'); if(!m) return;
   const resumable = !quickMode && currentSandboxIdx<0 && phase==='play';
   const label={ resume:T('Back to the battle','回到战斗'),
-                settings:T('Settings  (K)','设置　(K)'),
-                help:T('Help & controls  (?)','帮助与键位　(?)'),
+                settings:isTouch()?T('Settings','设置'):T('Settings  (K)','设置　(K)'),
+                help:isTouch()?T('Help','帮助'):T('Help & controls  (?)','帮助与键位　(?)'),
                 board:T('Leaderboard','排行榜'),
                 quit: resumable ? T('Save and quit to the menu','保存并退出到菜单')
                                 : T('Quit to the menu','退出到菜单') };
@@ -11064,12 +11159,14 @@ function toggleHelp(force){
   // W would never see its keyup and the ship would sail on while its captain reads.
   for(const k in keys) keys[k]=0;
   document.getElementById('helpTitle').textContent=T('⚓ WHAT DO I DO NOW?','⚓ 我现在该干什么？');
-  document.getElementById('helpNow').textContent=nextStepHint();
-  document.getElementById('helpSec').textContent=T('EVERY KEY YOU CAN PRESS RIGHT NOW','此刻你能按的每一个键');
+  document.getElementById('helpNow').textContent=thumbWords(nextStepHint());
+  document.getElementById('helpSec').textContent=isTouch()?T('WHAT EVERY BUTTON DOES','每个按钮是干什么的'):T('EVERY KEY YOU CAN PRESS RIGHT NOW','此刻你能按的每一个键');
   // The full list, deliberately unfiltered: this panel is where you come when the short one on
   // the right has not answered the question.
   const plan=actionPlan();
-  document.getElementById('helpKeys').innerHTML=plan.rows.concat(plan.more).map(([k,d])=>
+  // A phone gets its own buttons here, and only the rows that have one.
+  const rows=plan.rows.concat(plan.more).map(([k,d])=>[isTouch()?thumbKey(k||'·'):k,isTouch()?d.replace('鼠标',''):d,k]).filter(([n,d,k])=>!isTouch()||n!==k);
+  document.getElementById('helpKeys').innerHTML=rows.map(([k,d])=>
     '<div class="kr"><span class="kk">'+(k||'·')+'</span><span>'+d+'</span></div>').join('');
   const cs=document.getElementById('helpCourse');
   cs.textContent=T('🎓 Take the training course','🎓 去上新手教程');
@@ -11089,7 +11186,7 @@ function toggleHelp(force){
                           : T('Leave this battle? Progress in it is lost.','离开这一局？这局的进度会丢掉。'))) return;
     leaveWar(resumable);
   };
-  document.getElementById('helpClose').textContent=T('Back to the battle  (Esc)','回到战斗　(Esc)');
+  document.getElementById('helpClose').textContent=isTouch()?T('Back to the battle','回到战斗'):T('Back to the battle  (Esc)','回到战斗　(Esc)');
   document.getElementById('helpClose').onclick=()=>toggleHelp(false);
 }
 function toggleActions(){
@@ -11127,6 +11224,13 @@ let lastShipId=null;
 // onFoot/tank state). consumeRetryIntent() below re-enters battle right after boot.
 function retrySameWar(){
   try{ sessionStorage.setItem('ironTideRetry', JSON.stringify({map:currentMapIdx, sandbox:currentSandboxIdx, ship:lastShipId||'destroyer', quick:quickMode})); }catch(e){}
+  location.reload();
+}
+// After a win the next theater is one press away, in the same ship.
+function hasNextTheater(){ return currentSandboxIdx<0&&!quickMode&&!mpMatchNow()&&currentMapIdx+1<mapsUnlocked(); }
+function mpMatchNow(){ return MP.active||MP.everJoined; }
+function nextTheater(){
+  try{ sessionStorage.setItem('ironTideRetry', JSON.stringify({map:currentMapIdx+1, sandbox:-1, ship:lastShipId||'destroyer', quick:false})); }catch(e){}
   location.reload();
 }
 function consumeRetryIntent(){
@@ -11433,7 +11537,7 @@ function lbShowEnrolledNotice(){
   const stale=document.getElementById('lbConsent'); if(stale) stale.remove();
   const box=document.createElement('div'); box.id='lbConsent';
   box.style.cssText='margin:12px auto 0;max-width:560px;padding:11px 16px;border:1px solid #21384e;'+
-    'border-radius:10px;background:rgba(255,255,255,0.03);font-size:12px;line-height:1.7;color:#9fc6e8;text-align:center';
+    'border-radius:10px;background:rgba(255,255,255,0.03);font-size:var(--sm);line-height:1.7;color:#9fc6e8;text-align:center';
   // 两种身份两种措辞。登录的人看到的是自己起的账号名，「不是真名」那句对他不成立，
   // 说了反而像在解释一个他根本没见过的名字。
   const nm='<b style="color:#cfe0ee">'+esc(lbBoardName())+'</b>';
@@ -11489,9 +11593,9 @@ function lbShowResult(r,site){
   const txt=document.getElementById('overText'); if(!txt) return;
   const old=document.getElementById('lbRankLine'); if(old) old.remove();
   const line=document.createElement('div'); line.id='lbRankLine';
-  line.style.cssText='margin-top:10px;color:#ffd060;font-size:12px;letter-spacing:1px;text-align:center';
+  line.style.cssText='margin-top:10px;color:#ffd060;font-size:var(--sm);letter-spacing:1px;text-align:center';
   line.innerHTML='🏆 '+parts.join(' &nbsp;·&nbsp; ')+
-    ' &nbsp;<span id="lbOpenFromOver" style="cursor:pointer;color:#8fb8d8;border:1px solid #21384e;border-radius:20px;padding:3px 12px;font-size:11px">'+
+    ' &nbsp;<span id="lbOpenFromOver" style="cursor:pointer;color:#8fb8d8;border:1px solid #21384e;border-radius:20px;padding:3px 12px;font-size:var(--sm)">'+
     T('VIEW BOARD','查看排行榜')+'</span>';
   txt.parentNode.insertBefore(line,txt.nextSibling);
   const b=line.querySelector('#lbOpenFromOver'); if(b) b.onclick=openLeaderboard;
@@ -11506,7 +11610,7 @@ const LB_TABS=[
 ];
 function lbFmtTime(s){ const m=Math.floor(s/60), ss=Math.floor(s%60); return m+':'+String(ss).padStart(2,'0'); }
 function lbChip(on){
-  return 'cursor:pointer;font-size:11px;letter-spacing:1px;border-radius:20px;padding:5px 13px;margin:0 4px 5px 0;'+
+  return 'display:inline-block;white-space:nowrap;cursor:pointer;font-size:var(--sm);letter-spacing:1px;border-radius:20px;padding:7px 13px;margin:0 4px 5px 0;'+
     (on?'color:#ffd060;border:1px solid #4e3f21;background:rgba(255,208,96,.08)':'color:#8fb8d8;border:1px solid #21384e');
 }
 function lbPanel(){
@@ -11523,8 +11627,8 @@ function lbPanel(){
     '<div id="lbTabs" style="text-align:center;margin-bottom:8px"></div>'+
     '<div id="lbFilters" style="text-align:center;margin-bottom:12px"></div>'+
     '<div id="lbBody" style="min-height:180px"></div>'+
-    '<div id="lbFoot" style="margin-top:16px;padding-top:13px;border-top:1px solid #21384e;font-size:11px;color:#6b7d92;line-height:1.8"></div>'+
-    '<div style="text-align:center;margin-top:14px"><button id="lbCloseBtn" style="cursor:pointer;background:#1a1a1a;color:#cfe6fb;border:1px solid #333;border-radius:8px;padding:8px 24px;font-size:12px;letter-spacing:2px">'+T('CLOSE','关闭')+'</button></div>'+
+    '<div id="lbFoot" style="margin-top:16px;padding-top:13px;border-top:1px solid #21384e;font-size:var(--sm);color:#6b7d92;line-height:1.8"></div>'+
+    '<div style="text-align:center;margin-top:14px"><button id="lbCloseBtn" style="cursor:pointer;background:#1a1a1a;color:#cfe6fb;border:1px solid #333;border-radius:8px;padding:8px 24px;font-size:var(--sm);letter-spacing:2px">'+T('CLOSE','关闭')+'</button></div>'+
   '</div>';
   document.body.appendChild(o);
   o.querySelector('#lbCloseBtn').onclick=closeLeaderboard;
@@ -11571,7 +11675,7 @@ function lbRenderChrome(){
 
   if(LB.view.type==='theater'){
     const sel=document.createElement('select');
-    sel.style.cssText='background:#0e1922;border:1px solid #21384e;color:#cfe6fb;padding:5px 8px;border-radius:6px;font-size:11px;margin-left:6px;max-width:210px';
+    sel.style.cssText='background:#0e1922;border:1px solid #21384e;color:#cfe6fb;padding:5px 8px;border-radius:6px;font-size:var(--sm);margin-left:6px;max-width:210px';
     for(let i=0;i<mapsUnlocked();i++){
       const op=document.createElement('option'); op.value=i;
       op.textContent=(i+1)+'. '+(isZh()?campaignName(i):CAMPAIGN[i].name);
@@ -11621,7 +11725,7 @@ function lbRenderFoot(){
   const w=document.createElement('div');
   w.id='lbWhy';
   w.style.cssText='margin:0 0 11px;padding:9px 13px;border:1px solid #3a3320;border-radius:9px;'+
-    'background:rgba(255,208,96,0.06);color:#d8c48a;font-size:12px;line-height:1.65;text-align:left';
+    'background:rgba(255,208,96,0.06);color:#d8c48a;font-size:var(--sm);line-height:1.65;text-align:left';
   w.textContent='⚠ '+why;                       // 纯文本，呼号/账号名不参与拼接，不用担心注入
   foot.insertBefore(w, foot.firstChild);        // 玩家打开面板第一个问题就是「我人呢」，排最前
 }
@@ -11631,7 +11735,7 @@ function lbRenderFootIdentity(){
   const foot=o.querySelector('#lbFoot'); foot.innerHTML='';
 
   if(LB.consent===false){
-    foot.innerHTML='<div style="color:#9fc6e8;font-size:12px">'+
+    foot.innerHTML='<div style="color:#9fc6e8;font-size:var(--sm)">'+
       T('You are off the board — nothing from this browser is being sent.',
         '你已经从榜上撤下来了，这台设备的成绩不会再上传。')+'</div>'+
       '<div style="margin-top:9px"><span id="lbJoin" style="'+lbChip(true)+'">'+T('PUT ME BACK ON','重新上榜')+'</span>'+
@@ -11686,7 +11790,7 @@ async function lbRender(){
   lbRenderChrome(); lbRenderFoot();
   const body=o.querySelector('#lbBody');
   const v=LB.view;
-  body.innerHTML='<div style="text-align:center;color:#6b7d92;padding:40px 0;font-size:12px">'+trText('Loading…')+'</div>';
+  body.innerHTML='<div style="text-align:center;color:#6b7d92;padding:40px 0;font-size:var(--sm)">'+trText('Loading…')+'</div>';
 
   let data=null;
   try{
@@ -11706,13 +11810,13 @@ async function lbRender(){
     // Offline is the normal case for this game — it is installable and plays with no
     // network at all. Show what we know locally rather than an error the player can do
     // nothing about.
-    body.innerHTML='<div style="text-align:center;color:#6b7d92;padding:26px 0;font-size:12px;line-height:1.9">'+
+    body.innerHTML='<div style="text-align:center;color:#6b7d92;padding:26px 0;font-size:var(--sm);line-height:1.9">'+
       T('The board is offline right now.','现在连不上排行榜。')+'<br>'+
       T('Your own best times are still here:','你自己的最好成绩还在：')+'</div>'+lbLocalBest();
     return;
   }
   if(!data.rows.length){
-    body.innerHTML='<div style="text-align:center;color:#6b7d92;padding:34px 0;font-size:12px;line-height:1.9">'+
+    body.innerHTML='<div style="text-align:center;color:#6b7d92;padding:34px 0;font-size:var(--sm);line-height:1.9">'+
       T('No captain has posted a time here yet.','这里还没有舰长留下成绩。')+'<br>'+
       T('Win this one and the top spot is yours.','打赢这一场，第一名就是你的。')+'</div>';
     return;
@@ -11727,33 +11831,33 @@ async function lbRender(){
     const medal=r.rank===1?'🥇':r.rank===2?'🥈':r.rank===3?'🥉':'';
     return '<div style="display:flex;align-items:center;gap:10px;padding:8px 11px;margin-bottom:4px;border-radius:8px;'+
       (me?'background:rgba(255,208,96,.09);border:1px solid #4e3f21':'background:rgba(255,255,255,0.02);border:1px solid #16283a')+'">'+
-      '<span style="width:38px;color:'+(me?'#ffd060':'#6b7d92')+';font-size:12px">'+(medal||('#'+r.rank))+'</span>'+
+      '<span style="width:38px;color:'+(me?'#ffd060':'#6b7d92')+';font-size:var(--sm)">'+(medal||('#'+r.rank))+'</span>'+
       // A signed-in captain shows the name the whole site knows them by; an anonymous one
       // is rendered from the wordlist in the player's own language. Neither is "better" —
       // the anchor just marks which names carry across devices.
-      '<span style="flex:1;color:'+(me?'#ffd060':'#cfe0ee')+';font-size:12px">'+
+      '<span style="flex:1;color:'+(me?'#ffd060':'#cfe0ee')+';font-size:var(--sm)">'+
         (r.name ? ('<span title="'+trText('Sushi ID account')+'">⚓ </span>'+esc(r.name))
                 : (callsignText(r.a,r.b,isZh())+'<span style="color:#55697d"> #'+esc(r.tag)+'</span>'))+'</span>'+
-      '<span style="color:#9fc6e8;font-size:12px;min-width:52px;text-align:right">'+val+'</span>'+
-      '<span style="color:#6b7d92;font-size:10px;min-width:96px;text-align:right">'+extra+'</span>'+
+      '<span style="color:#9fc6e8;font-size:var(--sm);min-width:52px;text-align:right">'+val+'</span>'+
+      '<span style="color:#6b7d92;font-size:var(--sm);min-width:96px;text-align:right">'+extra+'</span>'+
     '</div>';
   };
 
   let html=data.rows.map(r=>row(r,LB.consent!==false&&data.me&&data.me.rank===r.rank)).join('');
   if(data.me&&data.me.rank>data.rows.length){
-    html+='<div style="text-align:center;color:#55697d;font-size:11px;margin:6px 0">···</div>'+row(data.me,true);
+    html+='<div style="text-align:center;color:#55697d;font-size:var(--sm);margin:6px 0">···</div>'+row(data.me,true);
   }
-  html+='<div style="text-align:center;color:#55697d;font-size:11px;margin-top:9px">'+
+  html+='<div style="text-align:center;color:#55697d;font-size:var(--sm);margin-top:9px">'+
     T(data.total+' captain'+(data.total===1?'':'s')+' ranked','共 '+data.total+' 位舰长上榜')+'</div>';
   body.innerHTML=html;
 }
 // Offline fallback: the theater bests the game already keeps in `career`.
 function lbLocalBest(){
   const t=career.theaters||{}; const keys=Object.keys(t).sort((a,b)=>a-b);
-  if(!keys.length) return '<div style="text-align:center;color:#55697d;font-size:11px">'+T('No wins recorded yet.','还没有胜利记录。')+'</div>';
+  if(!keys.length) return '<div style="text-align:center;color:#55697d;font-size:var(--sm)">'+T('No wins recorded yet.','还没有胜利记录。')+'</div>';
   return keys.map(k=>{
     const rec=t[k]||{};
-    return '<div style="display:flex;gap:10px;padding:7px 11px;margin-bottom:4px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid #16283a;font-size:12px">'+
+    return '<div style="display:flex;gap:10px;padding:7px 11px;margin-bottom:4px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid #16283a;font-size:var(--sm)">'+
       '<span style="flex:1;color:#cfe0ee">'+(isZh()?campaignName(Number(k)):(CAMPAIGN[k]||{}).name||'')+'</span>'+
       '<span style="color:#ffd060">'+'★'.repeat(rec.stars||0)+'</span>'+
       '<span style="color:#9fc6e8;min-width:52px;text-align:right">'+(rec.bestT!=null?lbFmtTime(rec.bestT):'—')+'</span>'+
@@ -11769,7 +11873,7 @@ try{ if(sessionStorage.getItem('ironTideCarried')){ sessionStorage.removeItem('i
   setTimeout(()=>{ const d=document.createElement('div');
     d.textContent=T('✅ Your progress came with you from the old address.','✅ 你在旧地址（github.io）上的进度已经搬过来了。');
     d.style.cssText='position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:9998;padding:10px 16px;border-radius:10px;'+
-      'background:#18271f;border:1px solid #416a57;color:#bcebd2;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);';
+      'background:#18271f;border:1px solid #416a57;color:#bcebd2;font-size:var(--sm);box-shadow:0 8px 24px rgba(0,0,0,.4);';
     document.body.appendChild(d); setTimeout(()=>d.remove(),6000); },800); } }catch(e){}
 
 function endGame(win,msg){
@@ -11817,13 +11921,14 @@ function endGame(win,msg){
     career.theaters[currentMapIdx]=rec; saveCareer(); checkAchievements();
     const fmtDur=x=>{const m=Math.floor(x/60),ss=Math.round(x%60);return isZh()?(m+'分'+ss+'秒'):(m+'m '+ss+'s');};
     starsHtml='<span style="display:block;text-align:center;color:#ffd060;font-size:24px;letter-spacing:8px;margin-bottom:4px">'+'★'.repeat(earnedStars)+'<span style="opacity:.22">'+'★'.repeat(3-earnedStars)+'</span></span>'+
-      '<span style="display:block;text-align:center;color:#6b7d92;font-size:11px;margin-bottom:10px">'+
+      '<span style="display:block;text-align:center;color:#6b7d92;font-size:var(--sm);margin-bottom:10px">'+
       T('Won in '+fmtDur(dur)+(dur<=parT?' — under par!':' (par '+fmtDur(parT)+')')+(shipsLostThisWar===0?' · no ship lost':''),
         '用时 '+fmtDur(dur)+(dur<=parT?'——快于标准时间！':'（标准 '+fmtDur(parT)+'）')+(shipsLostThisWar===0?' · 未损失军舰':''))+'</span>';
   }
   if(document.pointerLockElement)document.exitPointerLock();
   document.getElementById('over').style.display='flex'; window.Sushi?.show();
   const rb=document.getElementById('overRetry'); if(rb) rb.style.display=(win||mpMatch)?'none':'inline-block';
+  document.getElementById('overNext').style.display=(win&&hasNextTheater())?'inline-block':'none';
   const t=document.getElementById('overTitle');
   t.textContent = win?T('VICTORY','胜利'):T('DEFEAT','战败'); t.style.color = win?'#7ff0a8':'#ff7a6a';
   const promo = r.name!==oldRank.name ? T(`  ⭐ PROMOTED TO ${r.name.toUpperCase()}!`,`  ⭐ 晋升为${trRank(r.name)}！`) : '';
@@ -11839,16 +11944,16 @@ function endGame(win,msg){
   if(win && currentSandboxIdx<0 && !quickMode && !mpMatch && !career.seenIntro){
     career.seenIntro=true; saveCareer();
     document.getElementById('overText').innerHTML +=
-      `<br><br><span style="display:block;max-width:620px;margin:8px auto 0;padding-top:14px;border-top:1px solid #21384e;text-align:left;color:#cfe0ee;font-size:13px;line-height:1.7">`+
-      `<span style="display:block;color:#ffd060;letter-spacing:2px;font-size:12px;margin-bottom:7px;text-align:center">${T('⚓ HOW IT STARTED','⚓ 故事从这里开始')}</span>`+
+      `<br><br><span style="display:block;max-width:620px;margin:8px auto 0;padding-top:14px;border-top:1px solid #21384e;text-align:left;color:#cfe0ee;font-size:var(--sm);line-height:1.7">`+
+      `<span style="display:block;color:#ffd060;letter-spacing:2px;font-size:var(--sm);margin-bottom:7px;text-align:center">${T('⚓ HOW IT STARTED','⚓ 故事从这里开始')}</span>`+
       `${(isZh()&&typeof LORE_ZH_INTRO!=='undefined')?LORE_ZH_INTRO:LORE.intro}</span>`;
   }
   // campaign win: append this theater's chronicle beat to the victory screen
   // (cheerMsg defined below endGame — hoisted function declaration)
   if(win && currentSandboxIdx<0 && !quickMode && LORE.beats[currentMapIdx]){
     document.getElementById('overText').innerHTML +=
-      `<br><br><span style="display:block;max-width:620px;margin:8px auto 0;padding-top:14px;border-top:1px solid #21384e;text-align:left;color:#cfe0ee;font-size:13px;line-height:1.7;font-style:italic">`+
-      `<span style="display:block;color:#ffd060;font-style:normal;letter-spacing:2px;font-size:12px;margin-bottom:7px;text-align:center">${trText('⚓ CHRONICLE — ')}${isZh()?campaignName(currentMapIdx):CAMPAIGN[currentMapIdx].name.toUpperCase()}</span>`+
+      `<br><br><span style="display:block;max-width:620px;margin:8px auto 0;padding-top:14px;border-top:1px solid #21384e;text-align:left;color:#cfe0ee;font-size:var(--sm);line-height:1.7;font-style:italic">`+
+      `<span style="display:block;color:#ffd060;font-style:normal;letter-spacing:2px;font-size:var(--sm);margin-bottom:7px;text-align:center">${trText('⚓ CHRONICLE — ')}${isZh()?campaignName(currentMapIdx):CAMPAIGN[currentMapIdx].name.toUpperCase()}</span>`+
       `${(isZh()&&typeof LORE_ZH_BEATS!=='undefined'&&LORE_ZH_BEATS[currentMapIdx])?LORE_ZH_BEATS[currentMapIdx]:LORE.beats[currentMapIdx]}</span>`;
   }
   _lastReport={ win, sunk, money, rankName:r.name, stars:earnedStars,
@@ -12082,6 +12187,7 @@ function dismissSplash(){
 }
 function splashWords(){
   if(!document.getElementById('splash')) return;
+  document.getElementById('splashZh').textContent=T('','钢铁怒潮');
   document.getElementById('splashBy').innerHTML=T('by <b>IronTideDev</b>','作者 <b>IronTideDev</b>');
   const tgt=reviewTarget();
   document.getElementById('splashAsk').textContent = tgt.kind==='onpage'
@@ -12318,17 +12424,24 @@ function startTrainingCourse(){
   tutIdx=0; tutHold=0; _tutLast=''; if(tutSteps[0].enter)tutSteps[0].enter(); tutShow();
 }
 let _tutPopIdx=-1;
+// The big key above a lesson, as the thing a thumb can reach.
+function thumbKey(k){
+  if(!isTouch()) return k;
+  if(/^(W|S|A|D|W ?\/ ?S|A ?\/ ?D|W ?A ?S ?D)$/.test(k)) return T('LEFT STICK','左摇杆');
+  if(/mouse|鼠标/i.test(k)) return T('RIGHT BOX','右边方框');
+  return KEY_THUMB[k.toUpperCase()]?thumbName(k):k;
+}
 function tutShow(){
   const el=document.getElementById('tut'); if(!el) return;
-  if(tutIdx<0||!tutSteps){ el.style.display='none'; _tutLast=''; _tutPopIdx=-1; return; }
+  if(tutIdx<0||!tutSteps){ el.style.display='none'; document.body.classList.remove('lesson'); _tutLast=''; _tutPopIdx=-1; return; }
   const st=tutSteps[tutIdx];
   // The key you are being asked to press, shown as a key you can actually recognise, above the
   // sentence — a lot of people never find it inside a line of prose.
-  const chip = st.key ? '<div class="tk">'+st.key+'</div>' : '';
-  const html='<div class="tt">'+chip+'<div>'+st.text()+'</div></div>'+
-    '<div class="ts">'+T('TUTORIAL ','教学 ')+(tutIdx+1)+'/'+tutSteps.length+' · '+T('Esc to skip','按 Esc 跳过')+'</div>';
-  if(html!==_tutLast){ el.innerHTML=html; _tutLast=html; }
-  el.style.display='block';
+  const chip = st.key ? '<div class="tk">'+thumbKey(st.key)+'</div>' : '';
+  const html='<div class="tt">'+chip+'<div>'+thumbWords(st.text())+'</div></div>'+
+    '<div class="ts">'+T('TUTORIAL ','教学 ')+(tutIdx+1)+'/'+tutSteps.length+' · '+(isTouch()?T('tap here to skip','点这里跳过'):T('Esc to skip','按 Esc 跳过'))+'</div>';
+  if(html!==_tutLast){ el.innerHTML=html; _tutLast=html; if(isTouch()) el.querySelector('.ts').onclick=skipTutorial; }   // Esc is not on a phone
+  el.style.display='block'; document.body.classList.add('lesson');
   // A NEW instruction gets a pop and a chime. Without it the text just quietly swaps and someone
   // watching the water never learns the lesson moved on.
   if(_tutPopIdx!==tutIdx){
@@ -12522,7 +12635,7 @@ function applyStaticI18n(){
   set('#shiphpwrap .lab',T('HULL INTEGRITY','船体完整度'));
   const ci=document.getElementById('chatinput');
   if(ci) ci.placeholder=T('Message or /command · Enter to send · Esc to close','输入消息或 /命令 · Enter 发送 · Esc 关闭');
-  set('#tactical h2',T('🗺 TACTICAL MAP','🗺 战术地图'));
+  set('#tactical h2',T('TACTICAL MAP','战术地图'));
   // ...and only the title: the hint line is rebuilt from live state every time the map is
   // redrawn, so writing a static string over it here would be undone a fifth of a second later.
   if(!tacticalOpen) set('#tacticalHint',T('The whole theater at a glance. Press N to close.','一眼看完整个战区。按 N 关闭。'));
@@ -12530,12 +12643,15 @@ function applyStaticI18n(){
   set('#shop .hint',T('Click a weapon, then '+installHint()+' to install it.','点一件武器，再'+installHint()+'安装。'));
   shopBalance();   // the pause badge is state-dependent — let its owner re-render it in the new language
   if(typeof refreshTouchControls==='function') refreshTouchControls();   // thumb labels are state-dependent too
-  set('#harbor h2',T('⚓ HARBOR COMMAND','⚓ 海港指挥部'));
-  set('#harbor .hint',T('Spend funds to fortify and supply your harbor. Press <b>H</b> to close.','花钱加固和补给你的海港。按 <b>H</b> 关闭。'));
-  set('#build h2',T('🏝️ ISLAND ENGINEERS','🏝️ 岛屿工程队'));
+  set('#harbor h2',T('HARBOR COMMAND','海港指挥部'));
+  set('#harbor .hint',T('Spend funds to fortify and supply your harbor.'+(isTouch()?'':' Press <b>H</b> to close.'),'花钱加固和补给你的海港。'+(isTouch()?'':'按 <b>H</b> 关闭。')));
+  set('#build h2',T('ISLAND ENGINEERS','岛屿工程队'));
   set('#build .hint',T('No slot limit: every structure has a huge physical footprint and needs clear ground. Face the build location, then click. Press <b>B</b> to close.','数量不限：每座建筑都很占地方，需要空旷的地面。面向要建的位置再点击。按 <b>B</b> 关闭。'));
-  set('#overRetry',T('⚓ RETRY THEATER','⚓ 再战一局'));
-  set('#overShare',T('📸 BATTLE REPORT','📸 保存战报'));
+  set('#overRetry',T('RETRY THEATER','再战一局'));
+  set('#overShare',T('BATTLE REPORT','保存战报'));
+  set('#overNext',T('NEXT BATTLE ▸','下一关 ▸'));
+  set('#brTop .bwm',T('IRON TIDE','钢铁怒潮'));
+  document.querySelectorAll('.pclose').forEach(b=>b.setAttribute('aria-label',T('Close','关闭')));
   set('#overNew',T('NEW COMMAND','返回司令部'));
 }
 function refreshLanguage(){
