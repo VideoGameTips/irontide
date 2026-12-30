@@ -49,7 +49,7 @@ promo/
 | `assets/final/og-1280x720.png` | 1280×720 | 社交卡片 / YouTube 封面底图 |
 | `assets/final/preview.gif` | 600px 宽 7 秒 | Reddit / Discord / README 动图 |
 | `assets/final/iron-tide-hero-45s.mp4` | 1600×900 48 秒 | 所有渠道的视频位 |
-| `builds/irontide-itch.zip` | 0.5 MB | itch.io（去掉 service worker，**联机入口也隐藏**） |
+| `builds/irontide-itch.zip` | 0.5 MB | itch.io（去掉 service worker，**联机入口也隐藏**；开头不要五星，打完一场问一句） |
 | `builds/irontide-portal-singleplayer.zip` | 0.5 MB | CrazyGames / Newgrounds（同上） |
 | `builds/irontide-crazygames.zip` | 0.5 MB | CrazyGames（额外去掉安装提示） |
 
@@ -68,7 +68,7 @@ node tools/capture-screenshots.js && node tools/capture-hero-video.js
 node tools/build-portal.js && node tools/verify-portal-build.js
 ```
 
-`verify-portal-build.js` 会把两个 zip 解压到本地 HTTP 服务、**放进 iframe 里**跑 10 项检查（能开战、31 战区在、地形模块在、泛光在、配乐在、无 service worker、联机入口按预期显示/隐藏、无 console 报错）。上架前必跑，全绿再提交。
+`verify-portal-build.js` 会把两个 zip 解压到本地 HTTP 服务、**放进 iframe 里**跑 13 项检查（能开战、31 战区在、地形模块在、泛光在、配乐在、无 service worker、联机入口按预期显示/隐藏、五星和打完那句按预期出现、无 console 报错）。上架前必跑，全绿再提交。
 
 ---
 

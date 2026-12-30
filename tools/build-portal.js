@@ -13,9 +13,12 @@
 //
 //   irontide-itch.zip                  itch.io
 //   irontide-portal-singleplayer.zip   CrazyGames / Newgrounds
-// Identical in behaviour today; kept separate so a portal-specific tweak does not leak
-// into the itch upload.
+// They differ in one thing: on itch.io the players are asked for a comment after a battle, not for
+// stars on the title card (itch-ask.js).
+// The upload that is live on itch.io since September has Chaos Lab, which is not in this repository:
+// putting a fresh irontide-itch.zip there would take it away.
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const { askAfterBattle } = require('./itch-ask');
 const REPO = path.join(__dirname, '..');
 const STAGE = path.join(REPO, 'promo', 'builds', '.stage');
 const OUT = path.join(REPO, 'promo', 'builds');
@@ -81,7 +84,7 @@ for (const [label, src] of [['itch/portal', portal], ['crazygames', crazygames]]
 }
 
 const variants = [
-  { name: 'irontide-itch', src: inlineScripts(portal), assets: ['icons', 'manifest.json'] },
+  { name: 'irontide-itch', src: inlineScripts(askAfterBattle(portal)), assets: ['icons', 'manifest.json'] },
   { name: 'irontide-portal-singleplayer', src: inlineScripts(portal), assets: ['icons', 'manifest.json'] },
   // The CrazyGames build references neither the icons nor the manifest — the manifest <link> is
   // stripped for their iframe — so shipping them is dead weight that only makes the archive look

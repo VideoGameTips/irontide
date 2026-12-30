@@ -115,6 +115,9 @@ Command a battleship — then fly the planes, drive the tanks, and storm the bea
 1. 点 **Upload files**,选 `promo/builds/irontide-itch.zip`
 2. 上传后**必须勾选**该文件旁的 "**This file will be played in the browser**"
 
+> ⚠️ **已经公开的那一包（2026-09）里有 Chaos Lab，仓库里没有。** 收进仓库之前，别用 `irontide-itch.zip` 去换它，
+> 换了这个玩法就没了。要改那一包，就直接在它上面改，例子见 `tools/itch-ask.js`。
+
 ### 2.4 Embed options(嵌入设置——三维全屏游戏的推荐值)
 
 Iron Tide 是自适应窗口的 three.js 全屏游戏,画布会自动填满 iframe,所以:

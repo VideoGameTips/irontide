@@ -32,7 +32,9 @@ const server = http.createServer((req, res) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
-    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    // The site's accounts and leaderboard are not on a portal: the game asks, gets a 404 and goes on. When
+    // that answer came in time it was counted here, so the same build passed or failed by luck.
+    page.on('console', m => { if (m.type() === 'error' && !/\/(sushi|irontide)-api\//.test(m.location().url)) errors.push(m.text()); });
 
     // Load inside an IFRAME — that is exactly how itch.io and CrazyGames serve it.
     await page.setContent(`<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style>
@@ -54,7 +56,8 @@ const server = http.createServer((req, res) => {
       const st = document.getElementById('story');
       if (st && st.style.display === 'flex') document.getElementById('storyBtn').click();
       const mp = document.querySelector('#mpBtn');
-      return { mpPresent: !!mp, mpVisible: !!mp && mp.style.display !== 'none' };
+      return { mpPresent: !!mp, mpVisible: !!mp && mp.style.display !== 'none',
+        cardAsks: !!document.querySelector('#splash .stars, #splash .ask, #splash .cta') };
     });
 
     const probe = await frame2.evaluate(() => {
@@ -74,6 +77,15 @@ const server = http.createServer((req, res) => {
       };
     });
 
+    // itch.io only (itch-ask.js): one line after a battle, and closed means closed
+    const ask = await frame2.evaluate(() => {
+      const there = () => !!document.getElementById('itchAsk');
+      endGame(false, ''); const first = there();
+      const shut = document.querySelector('#itchAsk button'); if (shut) shut.click();
+      phase = 'play'; endGame(false, '');
+      return { askedAfterBattle: first, askedAgain: there() };
+    });
+
     const want = { mpVisible: false };   // both variants ship single-player (see build-portal.js)
     const checks = [
       ['boots to a live war',      probe.phase === 'play' && probe.driving],
@@ -85,13 +97,15 @@ const server = http.createServer((req, res) => {
       ['no service worker',        probe.swRegistered === false],
       ['multiplayer button rendered in menu', menuProbe.mpPresent],
       ['multiplayer hidden', menuProbe.mpVisible === want.mpVisible],
+      ['asks on the title card: only off itch', menuProbe.cardAsks === (variant !== 'itch')],
+      ['asks after a battle: only on itch, once closed not again', ask.askedAfterBattle === (variant === 'itch') && !ask.askedAgain],
       ['no sw.js shipped (nothing registers it)', !fs.existsSync(path.join(ROOT, variant, 'sw.js'))],
       ['no console errors',        errors.length === 0],
     ];
     console.log(`\n=== ${variant} build (in iframe) ===`);
     for (const [name, ok] of checks) { console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) failures++; }
     if (errors.length) console.log('  errors:', errors.slice(0, 3));
-    console.log('  probe:', JSON.stringify({ ...probe, ...menuProbe }));
+    console.log('  probe:', JSON.stringify({ ...probe, ...menuProbe, ...ask }));
     await page.close();
   }
 
